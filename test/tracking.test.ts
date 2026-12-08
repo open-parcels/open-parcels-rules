@@ -136,6 +136,7 @@ describe("detectTrackingNumbers", () => {
     for (const number of ["RB123456785DE", "LE123456785DE", "UF123456785DE", "VV123456785DE"]) {
       expect(carriers(number), number).toEqual(["deutsche_post"]);
     }
+    expect(carriers("NA123456785DE"), "Nachnahme").toEqual(["deutsche_post"]);
     expect(carriers("CP123456785DE")).toEqual(["dhl"]);
     expect(carriers("EE123456785DE")).toEqual(["dhl"]);
   });

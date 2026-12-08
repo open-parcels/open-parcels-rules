@@ -36,7 +36,7 @@ A tracking-number file's `courier_code` names its carrier when it equals a carri
 listed in `courier_codes`. An S10 number belongs to the carrier whose `upu_services` lists its
 country suffix with the first letter of its service indicator (R in RR123456785DE), else to the
 carrier whose `upu_countries` contains the country, or to the pseudo-carrier `upu` when none does.
-A country's postal operator can so be split by service: Germany's letters (R, L, U, V) go to
+A country's postal operator can so be split by service: Germany's letters (R, L, U, V, N) go to
 Deutsche Post, its parcels and EMS (C, E) to DHL. A country and letter pair belongs to one carrier
 only.
 

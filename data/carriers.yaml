@@ -25,8 +25,9 @@ carriers:
     aliases: [Deutsche Post DHL, Warenpost]
     countries: [DE]
     domains: [deutschepost.de]
-    # Letters posted in Germany: R Einschreiben, L and U Warenpost International, V Wert.
-    upu_services: { DE: [R, L, U, V] }
+    # Letters posted in Germany: R Einschreiben, L and U Warenpost International, V Wert,
+    # N Nachnahme.
+    upu_services: { DE: [R, L, U, V, N] }
     tracking_urls:
       default: "https://www.deutschepost.de/en/s/sendungsverfolgung/verfolgen.html?piececode={tracking_number}"
       de: "https://www.deutschepost.de/de/s/sendungsverfolgung/verfolgen.html?piececode={tracking_number}"
