@@ -38,6 +38,25 @@ describe("trackingUrl", () => {
     expect(trackingUrl(rules, "trunkrs", "X1")).toBeUndefined();
   });
 
+  it("gives the page a provider links to, with the postcode where the carrier needs it", () => {
+    expect(trackingUrl(rules, "bpost", "X1", "fr", { postcode: "1000" })).toBe(
+      "https://track.bpost.cloud/btr/web/#/search?lang=fr&itemCode=X1&postalCode=1000",
+    );
+    expect(trackingUrl(rules, "bpost", "X1", "fr")).toBe(
+      "https://track.bpost.cloud/btr/web/#/search?lang=en&itemCode=X1",
+    );
+    expect(trackingUrl(rules, "ups", "1Z1", "en-NL")).toBe(
+      "https://www.ups.com/track?loc=en_NL&tracknum=1Z1",
+    );
+    expect(trackingUrl(rules, "paack", "X1", undefined, { postcode: "28001" })).toBe(
+      "https://paack.co/shipments/tracking/order?tracking_number=X1&postal_code=28001",
+    );
+    expect(trackingUrl(rules, "paack", "X1")).toBeUndefined();
+    expect(trackingUrl(rules, "canpar", "D1")).toBe(
+      "https://www.canpar.com/en/tracking/track.htm?barcode=D1",
+    );
+  });
+
   it("ignores params a template does not name, and cannot override the number", () => {
     expect(trackingUrl(rules, "evri", "X1", undefined, { tracking_number: "Y2", other: "z" })).toBe(
       "https://www.evri.com/track/parcel/X1/details",
