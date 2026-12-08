@@ -20,13 +20,20 @@ interface Context {
 
 const UPU = "upu";
 
+/** The carrier of an S10 number: by its country and service letter, else by its country. */
+function upuCarrier(carriers: CarrierIndex, match: TypeMatch): string {
+  const country = match.groups["CountryCode"];
+  if (country === undefined) return UPU;
+  const letter = match.groups["ServiceType"]?.charAt(0) ?? "";
+  return (
+    carriers.byUpuService.get(country)?.get(letter) ?? carriers.byUpuCountry.get(country) ?? UPU
+  );
+}
+
 /** The carrier a matched format belongs to; S10 numbers go to the issuing country's operator. */
 export function carrierOf(carriers: CarrierIndex, match: TypeMatch): string {
   const code = match.type.courierCode;
-  if (code === "s10") {
-    const country = match.groups["CountryCode"];
-    return (country === undefined ? undefined : carriers.byUpuCountry.get(country)) ?? UPU;
-  }
+  if (code === "s10") return upuCarrier(carriers, match);
   return carriers.byCourierCode.get(code) ?? code;
 }
 

@@ -150,6 +150,23 @@ function vendoredRegexes(): { where: string; pattern: string }[] {
   return found;
 }
 
+describe("carriers", () => {
+  it("gives each S10 country and service letter to one carrier, and each country to one", () => {
+    const owners = new Map<string, string[]>();
+    const claim = (key: string, id: string) => owners.set(key, [...(owners.get(key) ?? []), id]);
+    for (const carrier of testData().bundle.carriers) {
+      for (const country of carrier.upu_countries) claim(country, carrier.id);
+      for (const [country, letters] of Object.entries(carrier.upu_services)) {
+        for (const letter of letters) claim(`${country} ${letter}`, carrier.id);
+      }
+    }
+    const shared = [...owners]
+      .filter(([, ids]) => ids.length > 1)
+      .map(([key, ids]) => ({ key, ids }));
+    expect(shared).toEqual([]);
+  });
+});
+
 describe("vendored regexes", () => {
   it("all compile in the JavaScript engine", () => {
     const regexes = vendoredRegexes();

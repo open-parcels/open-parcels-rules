@@ -11,6 +11,8 @@ export interface CarrierIndex {
   readonly byCourierCode: ReadonlyMap<string, string>;
   /** UPU S10 country code to carrier id. */
   readonly byUpuCountry: ReadonlyMap<string, string>;
+  /** UPU S10 country code to service letter to carrier id; wins over `byUpuCountry`. */
+  readonly byUpuService: ReadonlyMap<string, ReadonlyMap<string, string>>;
 }
 
 /** Folds case, accents and punctuation so "DHL-Paket", "dhl paket" and "DHL Päket" meet. */
@@ -28,6 +30,7 @@ export function buildCarrierIndex(entries: readonly CarrierEntry[]): CarrierInde
   const byName = new Map<string, CarrierInfo>();
   const byCourierCode = new Map<string, string>();
   const byUpuCountry = new Map<string, string>();
+  const byUpuService = new Map<string, Map<string, string>>();
   for (const entry of entries) {
     const pattern = entry.tracking_number_pattern;
     const info: CarrierInfo = {
@@ -50,8 +53,16 @@ export function buildCarrierIndex(entries: readonly CarrierEntry[]): CarrierInde
     }
     for (const code of [entry.id, ...entry.courier_codes]) byCourierCode.set(code, entry.id);
     for (const country of entry.upu_countries) byUpuCountry.set(country, entry.id);
+    for (const [country, letters] of Object.entries(entry.upu_services)) {
+      let services = byUpuService.get(country);
+      if (services === undefined) {
+        services = new Map<string, string>();
+        byUpuService.set(country, services);
+      }
+      for (const letter of letters) services.set(letter, entry.id);
+    }
   }
-  return { list, byId, byName, byCourierCode, byUpuCountry };
+  return { list, byId, byName, byCourierCode, byUpuCountry, byUpuService };
 }
 
 export function lookupCarrier(index: CarrierIndex, nameOrAlias: string): CarrierInfo | undefined {

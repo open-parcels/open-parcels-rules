@@ -1,0 +1,34 @@
+{
+  "$schema": "../../schema/tracking-numbers.schema.json",
+  "name": "Deutsche Post",
+  "courier_code": "deutsche_post",
+  "tracking_numbers": [
+    {
+      "name": "Deutsche Post letter (S10)",
+      "id": "deutsche_post_s10",
+      "description": "UPU S10 number of a letter posted in Germany: two letters, eight digits, a check digit and DE. R: Einschreiben (registered letter, also with Rückschein), L: Warenpost International Premium and other tracked letters, U: Warenpost International Economy, V: insured letter (Wert), N: Nachnahme. C and E (parcels, EMS) are DHL's.",
+      "regex": [
+        "\\s*(?<ServiceType>[LNRUV]\\s*[A-Z]\\s*)(?<SerialNumber>([0-9]\\s*){8})",
+        "(?<CheckDigit>[0-9]\\s*)(?<CountryCode>D\\s*E)"
+      ],
+      "validation": { "checksum": { "name": "s10" } },
+      "tracking_url": "https://www.deutschepost.de/de/s/sendungsverfolgung/verfolgen.html?piececode=%s",
+      "test_numbers": {
+        "valid": ["RR123456785DE", "RR 12 345 678 5 DE", "LE000000005DE", "UF000000005DE"],
+        "invalid": ["RR123456784DE", "CQ123456785DE", "RR123456785AT", "RR12345678DE"]
+      }
+    },
+    {
+      "name": "Deutsche Post Matrixcode",
+      "id": "deutsche_post_matrixcode",
+      "description": "20-character code of a letter franked with a Matrixcode stamp, an Internetmarke or a Prio label: a letter A to F, then 19 hexadecimal characters. Only basic tracking, without a delivery scan. Starting with a letter, it never collides with a 20-digit NVE.",
+      "regex": ["\\s*(?<SerialNumber>[A-F]([0-9A-F]\\s*){19})"],
+      "validation": {},
+      "tracking_url": "https://www.deutschepost.de/de/s/sendungsverfolgung/verfolgen.html?piececode=%s",
+      "test_numbers": {
+        "valid": ["A0012345D60000123CEC", "F10119D695001234AF5A"],
+        "invalid": ["00340434123456789012", "G0012345D60000123CEC", "A0012345D60000123CE"]
+      }
+    }
+  ]
+}
