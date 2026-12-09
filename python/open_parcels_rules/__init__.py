@@ -257,7 +257,6 @@ class Rules:
     courier_carriers: dict[str, str]
     upu_carriers: dict[str, str]
     carrier_names: dict[str, str]
-    upu_services: dict[str, dict[str, str]] = field(default_factory=dict)
     status: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
@@ -340,16 +339,12 @@ def load_rules(path: str | Path = DEFAULT_BUNDLE) -> Rules:
             )
     courier_carriers: dict[str, str] = {}
     upu_carriers: dict[str, str] = {}
-    upu_services: dict[str, dict[str, str]] = {}
     carrier_names: dict[str, str] = {}
     for carrier in bundle["carriers"]:
         for code in [carrier["id"], *carrier.get("courier_codes", [])]:
             courier_carriers[code] = carrier["id"]
         for country in carrier.get("upu_countries", []):
             upu_carriers[country] = carrier["id"]
-        for country, letters in carrier.get("upu_services", {}).items():
-            for letter in letters:
-                upu_services.setdefault(country, {})[letter] = carrier["id"]
         for name in [carrier["id"], carrier["name"], *carrier.get("aliases", [])]:
             carrier_names.setdefault(_normalize_name(name), carrier["id"])
     status = {
@@ -359,9 +354,7 @@ def load_rules(path: str | Path = DEFAULT_BUNDLE) -> Rules:
         }
         for table in bundle["status"]
     }
-    return Rules(
-        bundle["version"], types, courier_carriers, upu_carriers, carrier_names, upu_services, status
-    )
+    return Rules(bundle["version"], types, courier_carriers, upu_carriers, carrier_names, status)
 
 
 def _compile_matcher(entries: list[dict[str, Any]]) -> dict[str, Any]:
@@ -459,10 +452,7 @@ def _check_type(kind: TrackingType, number: str) -> dict[str, Any] | None:
 
 def _carrier(rules: Rules, kind: TrackingType, groups: dict[str, str]) -> str:
     if kind.courier_code == "s10":
-        country = groups.get("CountryCode", "")
-        letter = groups.get("ServiceType", "")[:1]
-        by_service = rules.upu_services.get(country, {}).get(letter)
-        return by_service or rules.upu_carriers.get(country, "upu")
+        return rules.upu_carriers.get(groups.get("CountryCode", ""), "upu")
     return rules.courier_carriers.get(kind.courier_code, kind.courier_code)
 
 

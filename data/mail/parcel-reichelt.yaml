@@ -28,7 +28,7 @@ tests:
         orderNumbers: ["123456"]
       - ruleId: parcel-reichelt
         kind: parcel
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434987654321012"]
         orderNumbers: ["123456"]
         items: ["RASP PI 5 B 8GB", "EXAMPLE CASE BK"]
@@ -37,6 +37,6 @@ tests:
       - ruleId: order-reichelt
         event: order_shipped
       - ruleId: parcel-reichelt
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434111111111117", "00340434222222222224"]
         orderNumbers: ["123457"]

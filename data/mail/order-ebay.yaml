@@ -51,7 +51,7 @@ tests:
         orderNumbers: ["12-34567-89012"]
         items: ["Retro-Kofferradio, gebraucht"]
       - ruleId: parcel-ebay
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434123456789012"]
         orderNumbers: ["12-34567-89012"]
         status: in_transit

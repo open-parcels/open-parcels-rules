@@ -60,7 +60,7 @@ tests:
   - fixture: aliexpress-out-for-delivery.eml
     expect:
       - ruleId: parcel-aliexpress
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434123456789012"]
         status: out_for_delivery
         items: ["Outdoor Wireless Camera ..."]

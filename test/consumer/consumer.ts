@@ -24,10 +24,22 @@ import type {
 const rules: Rules = loadRules();
 const all: CarrierInfo[] = carriers(rules);
 const dhl: CarrierInfo | undefined = findCarrier(rules, "DHL Paket");
-const url: string | undefined = trackingUrl(rules, "dhl", "00340434123456789012", "de");
+const url: string | undefined = trackingUrl(
+  rules,
+  "dhl_deutsche_post",
+  "00340434123456789012",
+  "de",
+);
 const found: TrackingCandidate[] = detectTrackingNumbers(rules, "text", { country: "DE" });
-const status: ParcelStatus | undefined = mapStatus(rules, "dhl", { code: "x" })?.status;
-const resolved: "latest" | "history" | "unknown" = resolveStatus(rules, "dhl", {}, []).source;
+const status: ParcelStatus | undefined = mapStatus(rules, "dhl_deutsche_post", {
+  code: "x",
+})?.status;
+const resolved: "latest" | "history" | "unknown" = resolveStatus(
+  rules,
+  "dhl_deutsche_post",
+  {},
+  [],
+).source;
 const window: ArrivalWindow | null = parseArrival(rules, "heute", {
   now: new Date(),
   timeZone: "UTC",

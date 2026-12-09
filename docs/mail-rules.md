@@ -27,7 +27,7 @@ subject: ['...']                  # optional: one must match the subject
 exclude: ['...']                  # optional: none may match the subject
 body: ['\bDPD\b']                 # optional: one must match the text (relays such as Allegro)
 flags: [i]                        # default flags for bare-string patterns (default: [i])
-carrier: dhl                      # default carrier
+carrier: dhl_deutsche_post        # default carrier
 carrier_from: carrier             # read the carrier from the `carrier` field first
 currency: EUR                     # optional: for a total that names no currency
 extractors: [detect_tracking_numbers]

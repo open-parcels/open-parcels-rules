@@ -25,7 +25,7 @@ const PINS = [
   },
   {
     provider: "DHL Iberia",
-    carrier: "dhl",
+    carrier: "dhl_deutsche_post",
     scope: "iberia:",
     delivered: ["iberia:PC", "iberia:R", "iberia:RS"],
     returning: ["iberia:RT"],

@@ -28,6 +28,6 @@ tests:
     expect:
       - ruleId: parcel-ebay-relay
         kind: parcel
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434123456789012"]
         status: out_for_delivery

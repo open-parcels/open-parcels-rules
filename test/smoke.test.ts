@@ -43,8 +43,11 @@ describe("built package", () => {
     const rules = m.loadRules();
     expect(m.loadRules()).toBe(rules);
     expect(m.carriers(rules).length).toBeGreaterThan(10);
-    expect(m.findCarrier(rules, "dhl paket")?.id).toBe("dhl");
-    expect(m.trackingUrl(rules, "dhl", "00340434123456789012", "de-DE")).toBe(
+    expect(m.findCarrier(rules, "dhl paket")?.id).toBe("dhl_deutsche_post");
+    for (const name of ["DHL", "dhl", "Deutsche Post", "deutschepost"]) {
+      expect(m.findCarrier(rules, name)?.id, name).toBe("dhl_deutsche_post");
+    }
+    expect(m.trackingUrl(rules, "dhl_deutsche_post", "00340434123456789012", "de-DE")).toBe(
       "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=00340434123456789012",
     );
     expect(m.detectTrackingNumbers(rules, "1Z5R89390357567127")[0]?.carrier).toBe("ups");
@@ -67,7 +70,7 @@ describe("built package", () => {
         name: "Example",
         kind: "parcel",
         senders: { domains: ["dhl.de"] },
-        carrier: "dhl",
+        carrier: "dhl_deutsche_post",
         extract: { tracking_number: [{ pattern: "(?<tracking_number>\\d{20})" }] },
         tests: [{ fixture: "example.eml", expect: [] }],
       },

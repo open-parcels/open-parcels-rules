@@ -58,7 +58,7 @@ import { loadRules, detectTrackingNumbers, mapStatus, parseArrival, parseEmail }
 const rules = loadRules(); // reads and validates dist/bundle.json once
 
 detectTrackingNumbers(rules, "Sendungsnummer 00340434123456789012", { country: "DE" });
-// [{ carrier: "dhl", trackingNumber: "00340434123456789012", confidence: 0.73, checksumValid: true, ... }, ...]
+// [{ carrier: "dhl_deutsche_post", trackingNumber: "00340434123456789012", confidence: 0.73, checksumValid: true, ... }, ...]
 
 mapStatus(rules, "hermes", { code: "ZUGESTELLT_PAKETSHOP" });
 // { status: "at_pickup_point", pickup: true, confirmed: true }

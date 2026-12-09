@@ -29,7 +29,7 @@ tests:
         event: order_shipped
         orderNumbers: ["10101234567890"]
       - ruleId: parcel-zalando
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434987654321012"]
         orderNumbers: ["10101234567890"]
         status: in_transit

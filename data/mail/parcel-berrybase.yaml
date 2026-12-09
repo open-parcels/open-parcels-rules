@@ -7,7 +7,7 @@ senders:
   local_parts: [noreply, info, versand, shipping]
 subject:
   - "versandt|versendet|shipped|tracking|sendungsverfolgung"
-carrier: dhl
+carrier: dhl_deutsche_post
 carrier_from: carrier
 extractors: [detect_tracking_numbers]
 extract:
@@ -24,7 +24,7 @@ tests:
         event: order_shipped
         orderNumbers: ["1234567"]
       - ruleId: parcel-berrybase
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434000000000420"]
         orderNumbers: ["1234567"]
         status: in_transit

@@ -51,6 +51,6 @@ tests:
         event: order_shipped
         orderNumbers: ["123456789"]
       - ruleId: parcel-mediamarkt
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["340011223348"]
         orderNumbers: ["123456789"]

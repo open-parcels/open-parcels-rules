@@ -79,19 +79,19 @@ keys:
     source: app
     last_verified: 2026-11-18
     value: dao-app
-  - carrier: dhl
+  - carrier: dhl_deutsche_post
     name: de_client_id
     purpose: Public OpenID Connect client of the DHL Paket app on login.dhl.de (empty Basic-auth secret).
     source: app
     last_verified: 2026-11-18
     value: 83471082-5c13-4fce-8dcb-19d2a3fca413
-  - carrier: dhl
+  - carrier: dhl_deutsche_post
     name: de_token_user_agent
     purpose: User-Agent of the DHL Paket app; the login.dhl.de token endpoint rejects generic clients.
     source: app
     last_verified: 2026-11-18
     value: DHLPaket_PROD/1367 CFNetwork/1240.0.4 Darwin/20.6.0
-  - carrier: dhl
+  - carrier: dhl_deutsche_post
     name: de_tracking_user_agent
     purpose: User-Agent of the DHL Paket app's web view, sent to the www.dhl.de tracking search.
     source: app

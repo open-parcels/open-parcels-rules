@@ -69,24 +69,6 @@
               "description": "ISO 3166-1 alpha-2 country code."
             }
           },
-          "upu_services": {
-            "default": {},
-            "description": "S10 numbers this carrier delivers by service: country to the first letters of the service indicator (R in RR123456785DE). They win over that country's upu_countries carrier, which keeps every letter not listed.",
-            "type": "object",
-            "propertyNames": {
-              "type": "string",
-              "pattern": "^[A-Z]{2}$",
-              "description": "ISO 3166-1 alpha-2 country code."
-            },
-            "additionalProperties": {
-              "minItems": 1,
-              "type": "array",
-              "items": {
-                "type": "string",
-                "pattern": "^[A-Z]$"
-              }
-            }
-          },
           "tracking_urls": {
             "default": {},
             "description": "Tracking page templates keyed by locale ('default', a language such as 'de', or a full tag such as 'de-AT' for a regional site). {tracking_number} is replaced by the URL-encoded number; any other {name} (lower-case, e.g. {postcode}) by the value the caller passes, and a template whose placeholders are not all given is skipped.",

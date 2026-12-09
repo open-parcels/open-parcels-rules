@@ -34,7 +34,7 @@ tests:
         orderNumbers: ["PO-076-01234567890123456"]
       - ruleId: parcel-temu
         kind: parcel
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434123456789012"]
         orderNumbers: ["PO-076-01234567890123456"]
         status: in_transit

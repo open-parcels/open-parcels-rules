@@ -28,7 +28,9 @@ describe("status table vectors", () => {
 
   it("has tables for the first five carriers", () => {
     const carriers = testData().status.map((file) => file.carrier);
-    expect(carriers).toEqual(expect.arrayContaining(["amazon", "dhl", "dpd", "gls", "hermes"]));
+    expect(carriers).toEqual(
+      expect.arrayContaining(["amazon", "dhl_deutsche_post", "dpd", "gls", "hermes"]),
+    );
   });
 
   it("only names carriers that exist in the registry", () => {
@@ -64,8 +66,8 @@ describe("mapStatus", () => {
 
   it("returns null for carriers without a table and for empty input", () => {
     expect(mapStatus(rules, "nonexistent", { code: "DELIVERED" })).toBeNull();
-    expect(mapStatus(rules, "dhl", {})).toBeNull();
-    expect(mapStatus(rules, "dhl", { code: "  ", text: "" })).toBeNull();
+    expect(mapStatus(rules, "dhl_deutsche_post", {})).toBeNull();
+    expect(mapStatus(rules, "dhl_deutsche_post", { code: "  ", text: "" })).toBeNull();
   });
 });
 
@@ -105,7 +107,7 @@ describe("match kinds", () => {
 
 describe("the status file schema", () => {
   const file = (match: object) => ({
-    carrier: "dhl",
+    carrier: "dhl_deutsche_post",
     entries: [{ match, status: "delivered" }],
     tests: [{ input: { code: "X" }, status: null }],
   });
@@ -166,7 +168,9 @@ describe("resolveStatus", () => {
   });
 
   it("treats a value mapped to unknown as no information, without a warning", () => {
-    expect(resolveStatus(rules, "dhl", { code: "unknown" }, [{ code: "transit" }])).toEqual({
+    expect(
+      resolveStatus(rules, "dhl_deutsche_post", { code: "unknown" }, [{ code: "transit" }]),
+    ).toEqual({
       status: "in_transit",
       source: "history",
       unmapped: null,
@@ -175,7 +179,10 @@ describe("resolveStatus", () => {
 
   it("skips history entries mapped to unknown (the latest event repeated)", () => {
     expect(
-      resolveStatus(rules, "dhl", { code: "unknown" }, [{ code: "unknown" }, { code: "transit" }]),
+      resolveStatus(rules, "dhl_deutsche_post", { code: "unknown" }, [
+        { code: "unknown" },
+        { code: "transit" },
+      ]),
     ).toEqual({ status: "in_transit", source: "history", unmapped: null });
   });
 

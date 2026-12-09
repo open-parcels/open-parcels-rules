@@ -25,7 +25,7 @@ tests:
         event: order_shipped
         orderNumbers: ["W202611180001"]
       - ruleId: parcel-jlcpcb
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["1234567891"]
         orderNumbers: ["W202611180001"]
         status: in_transit

@@ -6,7 +6,7 @@ senders:
   addresses: [info@mindfactory.de]
 subject:
   - "versandmitteilung"
-carrier: dhl
+carrier: dhl_deutsche_post
 carrier_from: carrier
 extractors: [detect_tracking_numbers]
 extract:
@@ -31,7 +31,7 @@ tests:
         items: ["EXAMPLE Mainboard ATX DDR4", "EXAMPLE CPU 6x 2.90GHz BOX"]
       - ruleId: parcel-mindfactory
         kind: parcel
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["340011223348"]
         orderNumbers: ["1234567"]
         status: in_transit

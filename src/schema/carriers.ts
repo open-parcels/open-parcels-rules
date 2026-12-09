@@ -27,15 +27,6 @@ export const carrierSchema = z.strictObject({
   upu_countries: z.array(countrySchema).default([]).meta({
     description: "Countries whose UPU S10 numbers (e.g. RR123456785DE) this carrier delivers.",
   }),
-  upu_services: z
-    .record(countrySchema, z.array(z.string().regex(/^[A-Z]$/u)).min(1))
-    .default({})
-    .meta({
-      description:
-        "S10 numbers this carrier delivers by service: country to the first letters of the " +
-        "service indicator (R in RR123456785DE). They win over that country's upu_countries " +
-        "carrier, which keeps every letter not listed.",
-    }),
   tracking_urls: z
     .record(
       z.string().regex(/^(default|[a-z]{2,3}(-[A-Z]{2})?)$/u),

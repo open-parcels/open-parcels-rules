@@ -7,8 +7,6 @@ import { matchType } from "../src/tracking/validate.ts";
 import { testRules } from "./helpers/rules.ts";
 
 const rules = testRules();
-const s10 = rules.types.find((type) => type.id === "s10");
-if (s10 === undefined) throw new Error("the vendored S10 format is missing");
 
 describe("tracking-number vectors (vendored and overlay)", () => {
   for (const type of rules.types) {
@@ -30,7 +28,7 @@ describe("tracking-number vectors (vendored and overlay)", () => {
   it("covers every vendored courier file and the overlay", () => {
     const origins = new Set(rules.types.map((type) => `${type.origin}:${type.courierCode}`));
     expect(origins.size).toBeGreaterThanOrEqual(24);
-    for (const code of ["dhl", "hermes", "gls", "postnl", "amazon", "dpd", "deutsche_post"]) {
+    for (const code of ["dhl", "deutsche_post", "hermes", "gls", "postnl", "amazon", "dpd"]) {
       expect(origins.has(`overlay:${code}`)).toBe(true);
     }
   });
@@ -95,7 +93,7 @@ describe("detectTrackingNumbers", () => {
       country: "DE",
     });
     expect(first).toMatchObject({
-      carrier: "dhl",
+      carrier: "dhl_deutsche_post",
       trackingNumber: "00340434123456789012",
       checksumValid: true,
     });
@@ -109,7 +107,7 @@ describe("detectTrackingNumbers", () => {
   it("returns every carrier for an ambiguous 14-digit number and lets hints decide", () => {
     const text = "Sendungsnummer 09123456789013";
     const plain = detectTrackingNumbers(rules, text).map((c) => c.carrier);
-    expect(plain).toEqual(expect.arrayContaining(["hermes", "dpd", "dhl"]));
+    expect(plain).toEqual(expect.arrayContaining(["hermes", "dpd", "dhl_deutsche_post"]));
     const hermes = detectTrackingNumbers(rules, text, { senderDomain: "myhermes.de" });
     expect(hermes[0]?.carrier).toBe("hermes");
     const dpd = detectTrackingNumbers(rules, text, { carrier: "DPD Deutschland" });
@@ -117,7 +115,9 @@ describe("detectTrackingNumbers", () => {
   });
 
   it("tells 12-digit DHL and GLS numbers apart by their check digits", () => {
-    expect(detectTrackingNumbers(rules, "Nr. 123456789016").map((c) => c.carrier)).toContain("dhl");
+    expect(detectTrackingNumbers(rules, "Nr. 123456789016").map((c) => c.carrier)).toContain(
+      "dhl_deutsche_post",
+    );
     expect(detectTrackingNumbers(rules, "Nr. 123456789016").map((c) => c.carrier)).not.toContain(
       "gls",
     );
@@ -131,23 +131,12 @@ describe("detectTrackingNumbers", () => {
     expect(detectTrackingNumbers(rules, "RB123456785CV").map((c) => c.carrier)).toContain("upu");
   });
 
-  it("splits German S10 numbers by service letter: letters to Deutsche Post, parcels to DHL", () => {
+  it("gives German S10 letters and parcels and Deutsche Post's Matrixcode to dhl_deutsche_post", () => {
     const carriers = (text: string) => detectTrackingNumbers(rules, text).map((c) => c.carrier);
-    for (const number of ["RB123456785DE", "LE123456785DE", "UF123456785DE", "VV123456785DE"]) {
-      expect(carriers(number), number).toEqual(["deutsche_post"]);
+    for (const number of ["RB123456785DE", "LE123456785DE", "NA123456785DE", "CP123456785DE"]) {
+      expect(carriers(number), number).toEqual(["dhl_deutsche_post"]);
     }
-    expect(carriers("NA123456785DE"), "Nachnahme").toEqual(["deutsche_post"]);
-    expect(carriers("CP123456785DE")).toEqual(["dhl"]);
-    expect(carriers("EE123456785DE")).toEqual(["dhl"]);
-  });
-
-  it("falls back to the country's carrier for a service letter nobody claims", () => {
-    // H (e-commerce parcels) is in no upu_services list, so it keeps DE's upu_countries carrier.
-    const match = matchType(s10, "HA123456785DE");
-    expect(match?.valid).toBe(true);
-    if (match === null) return;
-    expect(carrierOf(rules.carriers, match)).toBe("dhl");
-    expect(rules.carriers.byUpuService.get("DE")?.has("H")).toBe(false);
+    expect(carriers("A0012345D60000123CEC")).toEqual(["dhl_deutsche_post"]);
   });
 
   it("drops a failed check digit unless the caller names the carrier", () => {

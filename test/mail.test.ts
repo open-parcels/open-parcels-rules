@@ -21,7 +21,7 @@ const providerRule: EmailRuleDefinition = {
   name: "Example carrier notifications",
   kind: "parcel",
   senders: { domains: ["dhl.de"] },
-  carrier: "dhl",
+  carrier: "dhl_deutsche_post",
   extract: {
     tracking_number: [{ pattern: "Sendungsnummer:\\s*(?<tracking_number>\\d{20})" }],
     arrival: [{ pattern: "(?<arrival>Zustellung heute[^\\n]{0,60})", in: ["text"] }],
@@ -152,7 +152,7 @@ describe("parseEmail beyond the rules", () => {
       {
         ruleId: "fallback",
         kind: "parcel",
-        carrier: "dhl",
+        carrier: "dhl_deutsche_post",
         trackingNumbers: ["00340434123456789012"],
         orderNumbers: [],
       },
@@ -248,7 +248,7 @@ describe("a provider's own email rules (withEmailRules)", () => {
     ).toEqual([
       expect.objectContaining({
         ruleId: "parcel-example",
-        carrier: "dhl",
+        carrier: "dhl_deutsche_post",
         trackingNumbers: ["00340434123456789012"],
       }),
     ]);

@@ -3,7 +3,7 @@
 # DHL status codes and texts. Several DHL back ends report status; their code sets do not
 # collide, so they share one table. Numeric progress values are written as "<field>:<value>"
 # (e.g. "fortschritt:4") so the caller passes them as a code without ambiguity.
-carrier: dhl
+carrier: dhl_deutsche_post
 entries:
   # German account: progress ladder (sendungsverlauf.fortschritt, 0..5).
   - { match: { code: "fortschritt:0" }, status: registered }

@@ -62,8 +62,12 @@ describe("return details", () => {
     });
     expect(details.labelUrl).toMatch(/^https:\/\/shop\.example\.com\/returns\/prep\?/u);
     expect(details.dropOff).toEqual([
-      { carrier: "dhl", kind: "any", description: "Any DHL Drop Off" },
-      { carrier: "dhl", kind: "shop", description: "DHL Drop off – no printer required" },
+      { carrier: "dhl_deutsche_post", kind: "any", description: "Any DHL Drop Off" },
+      {
+        carrier: "dhl_deutsche_post",
+        kind: "shop",
+        description: "DHL Drop off – no printer required",
+      },
     ]);
   });
 
@@ -76,7 +80,11 @@ describe("return details", () => {
       refund: { amount: 129.9, currency: "EUR" },
     });
     expect(details.dropOff).toEqual([
-      { carrier: "dhl", kind: "parcel_locker", description: "Abgabe in einer Packstation von DHL" },
+      {
+        carrier: "dhl_deutsche_post",
+        kind: "parcel_locker",
+        description: "Abgabe in einer Packstation von DHL",
+      },
     ]);
   });
 

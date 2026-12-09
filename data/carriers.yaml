@@ -2,15 +2,29 @@
 #
 # The carrier registry. `id` is what every other data file and the engine use; names and
 # aliases are matched ignoring case, accents and punctuation. Tracking-number files are tied
-# to a carrier by `courier_codes`; S10 numbers by the issuing country in `upu_countries`, or
-# by country and service letter in `upu_services`, which wins over the country.
+# to a carrier by `courier_codes`; S10 numbers by the issuing country in `upu_countries`.
 carriers:
-  - id: dhl
-    name: DHL
-    aliases: [DHL Paket, DHL Express, DHL Parcel, DHL eCommerce, DHL Connect, DHL DE]
+  - id: dhl_deutsche_post
+    name: DHL & Deutsche Post
+    # One carrier for DHL's parcels and Deutsche Post's letters: one company, one German S10
+    # range, and its provider tells the two apart itself.
+    aliases:
+      [
+        DHL,
+        Deutsche Post,
+        DHL Paket,
+        DHL Express,
+        Deutsche Post DHL,
+        DHL Parcel,
+        DHL eCommerce,
+        Warenpost,
+        DHL Connect,
+        DHL DE,
+      ]
     countries: [DE]
-    domains: [dhl.de, dhl.com]
-    # German S10 parcels and EMS (C, E); the letter services go to deutsche_post.
+    domains: [dhl.de, dhl.com, deutschepost.de]
+    # The tracking-number files of DHL and of Deutsche Post's letters.
+    courier_codes: [dhl, deutsche_post]
     upu_countries: [DE]
     tracking_urls:
       default: "https://www.dhl.com/global-en/home/tracking.html?tracking-id={tracking_number}"
@@ -19,18 +33,6 @@ carriers:
       de: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={tracking_number}"
       de-DE: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={tracking_number}"
     crossref: { 17track: "7041" }
-
-  - id: deutsche_post
-    name: Deutsche Post
-    aliases: [Deutsche Post DHL, Warenpost]
-    countries: [DE]
-    domains: [deutschepost.de]
-    # Letters posted in Germany: R Einschreiben, L and U Warenpost International, V Wert,
-    # N Nachnahme.
-    upu_services: { DE: [R, L, U, V, N] }
-    tracking_urls:
-      default: "https://www.deutschepost.de/en/s/sendungsverfolgung/verfolgen.html?piececode={tracking_number}"
-      de: "https://www.deutschepost.de/de/s/sendungsverfolgung/verfolgen.html?piececode={tracking_number}"
 
   - id: dpd
     name: DPD

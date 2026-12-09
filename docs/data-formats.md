@@ -10,12 +10,11 @@ the intent.
 carriers:
   - id: dhl                       # lower case; used by every other file
     name: DHL
-    aliases: [DHL Paket, DHL Express]     # matched ignoring case, accents and punctuation
+    aliases: [DHL Paket, Deutsche Post]   # matched ignoring case, accents and punctuation
     countries: [DE]               # ISO 3166-1 alpha-2
     domains: [dhl.de, dhl.com]    # sender and tracking-page domains; subdomains match
     courier_codes: [canada_post]  # tracking-number files that belong to this carrier
     upu_countries: [DE]           # S10 numbers (RR123456785DE) issued in these countries
-    upu_services: { DE: [R, L] }  # S10 numbers of these countries and service letters
     tracking_urls:                # keys: default, a language (de) or a full tag (de-AT)
       default: "https://example.com/track?id={tracking_number}"
     tracking_number_pattern:      # what the carrier's own tracker accepts (optional)
@@ -33,12 +32,8 @@ carrier allows it. Every value is URL-encoded.
 `$`. It is not detection: detection uses the tracking-number formats below, with check digits.
 
 A tracking-number file's `courier_code` names its carrier when it equals a carrier `id` or is
-listed in `courier_codes`. An S10 number belongs to the carrier whose `upu_services` lists its
-country suffix with the first letter of its service indicator (R in RR123456785DE), else to the
-carrier whose `upu_countries` contains the country, or to the pseudo-carrier `upu` when none does.
-A country's postal operator can so be split by service: Germany's letters (R, L, U, V, N) go to
-Deutsche Post, its parcels and EMS (C, E) to DHL. A country and letter pair belongs to one carrier
-only.
+listed in `courier_codes`. S10 numbers belong to the carrier whose `upu_countries` contains the
+number's country suffix, or to the pseudo-carrier `upu` when none does.
 
 ## Tracking numbers (`data/tracking-numbers/*.json`)
 

@@ -6,7 +6,7 @@ senders:
   addresses: [bestellung@rasppishop.de, noreply@rasppishop.de]
 subject:
   - "wurde versandt"
-carrier: dhl
+carrier: dhl_deutsche_post
 extractors: [detect_tracking_numbers]
 extract:
   tracking_number:
@@ -24,6 +24,6 @@ tests:
         orderNumbers: ["RS12345"]
       - ruleId: parcel-rasppishop
         kind: parcel
-        carrier: dhl
+        carrier: dhl_deutsche_post
         trackingNumbers: ["00340434123456789012"]
         orderNumbers: ["RS12345"]
