@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../schema/status.schema.json
+#
+# Dynalogic has no status field. The raw status is three fields: `scenario` (job type and
+# outcome, upper case: DEL delivery, DEL_NB neighbour, PU pickup, SW swap, RS return, DP
+# drop-off, COR correction, each _DEF or _FAIL), `step` (the active step of a four-step ladder)
+# and `result` (the transport result code; 0 completes the order).
+#
+# `scenario:`, `step:` and `result:` codes list the values seen on real orders. They carry no
+# status on their own (unknown); a value missing here is new and worth reporting.
+carrier: dynalogic
+entries:
+  - { match: { fields: { scenario: DEL_FAIL } }, status: problem }
+  - { match: { fields: { scenario: PU_FAIL } }, status: problem }
+  - { match: { fields: { scenario: SW_FAIL } }, status: problem }
+  - { match: { fields: { scenario: RS_FAIL } }, status: problem }
+  - { match: { fields: { scenario: DP_FAIL } }, status: problem }
+  - { match: { fields: { scenario: COR_FAIL } }, status: problem }
+  - { match: { fields: { scenario: RS_DEF } }, status: returning }
+  - { match: { fields: { step: "4", result: "0" } }, status: delivered }
+  - { match: { fields: { step: "4" } }, status: out_for_delivery }
+  - { match: { fields: { step: "3" } }, status: out_for_delivery }
+  - { match: { fields: { step: "2" } }, status: in_transit }
+  - { match: { fields: { step: "1" } }, status: registered }
+  - { match: { code: "scenario:DEL_DEF" }, status: unknown }
+  - { match: { code: "scenario:DEL_FAIL" }, status: unknown }
+  - { match: { code: "scenario:DEL_NB" }, status: unknown }
+  - { match: { code: "scenario:PU_DEF" }, status: unknown }
+  - { match: { code: "scenario:PU_FAIL" }, status: unknown }
+  - { match: { code: "scenario:SW_DEF" }, status: unknown }
+  - { match: { code: "scenario:SW_FAIL" }, status: unknown }
+  - { match: { code: "scenario:RS_DEF" }, status: unknown }
+  - { match: { code: "scenario:RS_FAIL" }, status: unknown }
+  - { match: { code: "scenario:DP_DEF" }, status: unknown }
+  - { match: { code: "scenario:DP_FAIL" }, status: unknown }
+  - { match: { code: "scenario:COR_DEF" }, status: unknown }
+  - { match: { code: "scenario:COR_FAIL" }, status: unknown }
+  - { match: { code: "step:1" }, status: unknown }
+  - { match: { code: "step:2" }, status: unknown }
+  - { match: { code: "step:3" }, status: unknown }
+  - { match: { code: "step:4" }, status: unknown }
+  - { match: { code: "result:0" }, status: unknown }
+  - { match: { code: "result:1" }, status: unknown }
+  - { match: { code: "result:3" }, status: unknown }
+  - { match: { code: "result:9" }, status: unknown }
+  - { match: { code: "result:11" }, status: unknown }
+  - { match: { code: "result:14" }, status: unknown }
+  - { match: { code: "result:22" }, status: unknown }
+  - { match: { code: "result:25" }, status: unknown }
+  - { match: { code: "result:27" }, status: unknown }
+  - { match: { code: "result:32" }, status: unknown }
+  - { match: { code: "result:52" }, status: unknown }
+  - { match: { code: "result:73" }, status: unknown }
+  - { match: { code: "result:76" }, status: unknown }
+  - { match: { code: "result:78" }, status: unknown }
+  - { match: { code: "result:79" }, status: unknown }
+  - { match: { code: "result:86" }, status: unknown }
+tests:
+  - { input: { fields: { scenario: DEL_FAIL, step: "4", result: "0" } }, status: problem }
+  - { input: { fields: { scenario: RS_DEF, step: "2", result: "0" } }, status: returning }
+  - { input: { fields: { scenario: DEL_DEF, step: "4", result: "0" } }, status: delivered }
+  - { input: { fields: { scenario: DEL_DEF, step: "4", result: "14" } }, status: out_for_delivery }
+  - { input: { fields: { scenario: DEL_DEF, step: "3" } }, status: out_for_delivery }
+  - { input: { fields: { scenario: DEL_NB, step: "2" } }, status: in_transit }
+  - { input: { fields: { step: "1" } }, status: registered }
+  - { input: { fields: { scenario: DEL_DEF } }, status: null }
+  - { input: { fields: { step: "5" } }, status: null }
+  - { input: { code: "scenario:DEL_NB" }, status: unknown }
+  - { input: { code: "result:86" }, status: unknown }
+  - { input: { code: "result:2" }, status: null }
+  - { input: { code: "step:5" }, status: null }

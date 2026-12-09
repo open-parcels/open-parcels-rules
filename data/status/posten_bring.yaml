@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=../../schema/status.schema.json
 #
 # Posten / Bring account inbox: the parcel's lowercase `status`. Archived parcels have no
-# delivered state of their own; the plug-in reads their newest delivered or returned event.
+# delivered state of their own; their newest event whose lowercase `type` maps here (`event:`)
+# decides.
 carrier: posten_bring
 entries:
   - { match: { code: notified }, status: registered }
@@ -10,7 +11,13 @@ entries:
   - { match: { code: return_underway }, status: returning }
   - { match: { code: return_collectable }, status: returning }
   - { match: { code: unknown }, status: unknown }
+  - { match: { code: "event:delivered" }, status: delivered }
+  - { match: { code: "event:delivered_bag_on_door" }, status: delivered }
+  - { match: { code: "event:return" }, status: returning }
+  - { match: { code: "event:delivered_sender" }, status: returning }
 tests:
   - { input: { code: underway }, status: in_transit }
   - { input: { code: collectable }, status: at_pickup_point, pickup: true }
   - { input: { code: archived }, status: null }
+  - { input: { code: "event:delivered_bag_on_door" }, status: delivered }
+  - { input: { code: "event:delivered_sender" }, status: returning }

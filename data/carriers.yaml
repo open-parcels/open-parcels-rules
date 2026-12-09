@@ -110,6 +110,8 @@ carriers:
     tracking_urls:
       default: "https://www.ups.com/track?tracknum={tracking_number}"
       de: "https://www.ups.com/track?loc=de_DE&tracknum={tracking_number}"
+      en-US: "https://www.ups.com/track?loc=en_US&tracknum={tracking_number}"
+      en-NL: "https://www.ups.com/track?loc=en_NL&tracknum={tracking_number}"
     crossref: { 17track: "100002" }
 
   - id: fedex
@@ -237,7 +239,7 @@ carriers:
     countries: [CA]
     domains: [canpar.com]
     tracking_urls:
-      default: "https://www.canpar.com/en/track/tracking.jsp?reference={tracking_number}&locale=en"
+      default: "https://www.canpar.com/en/tracking/track.htm?barcode={tracking_number}"
     tracking_number_pattern: { pattern: "^[A-Z0-9]{8,40}$", flags: [i] }
     crossref: { 17track: "100146" }
 
@@ -314,6 +316,8 @@ carriers:
     name: ACS Courier
     aliases: [ACS]
     countries: [GR, CY]
+    tracking_urls:
+      default: "https://www.acscourier.net/en/track-and-trace?generalCode={tracking_number}"
     tracking_number_pattern: { pattern: "^[A-Z0-9]{6,30}$", flags: [i] }
 
   - id: airmee
@@ -374,6 +378,9 @@ carriers:
     upu_countries: [BE]
     tracking_urls:
       default: "https://track.bpost.cloud/btr/web/#/search?lang=en&itemCode={tracking_number}"
+      en: "https://track.bpost.cloud/btr/web/#/search?lang=en&itemCode={tracking_number}&postalCode={postcode}"
+      nl: "https://track.bpost.cloud/btr/web/#/search?lang=nl&itemCode={tracking_number}&postalCode={postcode}"
+      fr: "https://track.bpost.cloud/btr/web/#/search?lang=fr&itemCode={tracking_number}&postalCode={postcode}"
     tracking_number_pattern: { pattern: "^[A-Z0-9]{8,40}$", flags: [i] }
 
   - id: budbee
@@ -487,6 +494,8 @@ carriers:
   - id: elta_courier
     name: ELTA Courier
     countries: [GR]
+    tracking_urls:
+      default: "https://www.elta-courier.gr/search?br={tracking_number}"
     tracking_number_pattern: { pattern: "^[A-Z0-9]{8,30}$" }
 
   - id: fan_courier
@@ -521,6 +530,8 @@ carriers:
     aliases: [Croatian Post]
     countries: [HR]
     upu_countries: [HR]
+    tracking_urls:
+      default: "https://posiljka.posta.hr/hr/tracking/trackingdata?barcode={tracking_number}"
     tracking_number_pattern: { pattern: "^[A-Z0-9]{8,40}$", flags: [i] }
 
   - id: ics_courier
@@ -588,11 +599,16 @@ carriers:
   - id: orlen_paczka
     name: ORLEN Paczka
     countries: [PL]
+    tracking_urls:
+      default: "https://www.orlenpaczka.pl/sledz-paczke/?numer={tracking_number}"
     tracking_number_pattern: { pattern: "^[A-Z0-9]{8,40}$", flags: [i] }
 
   - id: paack
     name: Paack
     countries: [ES, PT, FR, IT]
+    tracking_urls:
+      # The page shows a parcel only for its delivery postcode.
+      default: "https://paack.co/shipments/tracking/order?tracking_number={tracking_number}&postal_code={postcode}"
     tracking_number_pattern: { pattern: "^[A-Z0-9-]{6,40}$", flags: [i] }
 
   - id: packeta

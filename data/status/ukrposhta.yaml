@@ -2,7 +2,8 @@
 #
 # Ukrposhta numeric event codes. 24300 (held at the inward office of exchange) is left out on
 # purpose: it sits inside normal customs runs, so consumers fall back to the previous mapped event.
-# A refused parcel's way back reuses the forward codes; 31200 opens the return leg.
+# A refused parcel's way back reuses the forward codes; 31200, or an event name starting
+# "Return: ", opens the return leg, and consumers read every later event as returning.
 carrier: ukrposhta
 entries:
   - { match: { code: "2201" }, status: in_transit }
@@ -40,8 +41,10 @@ entries:
   - { match: { code: "89100" }, status: in_transit }
   - { match: { code: "90800" }, status: in_transit }
   - { match: { code: "97700" }, status: in_transit }
+  - { match: { text: "^Return: " }, status: returning, note: "Event name of a return leg." }
 tests:
   - { input: { code: "10100" }, status: registered }
   - { input: { code: "21400" }, status: at_pickup_point, pickup: true }
   - { input: { code: "31200" }, status: returning }
+  - { input: { text: "Return: delivered to the sender" }, status: returning }
   - { input: { code: "24300" }, status: null }
