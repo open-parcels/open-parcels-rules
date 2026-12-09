@@ -56,12 +56,15 @@ describe("mail rule data", () => {
   it("converts every old rule that no provider took over", () => {
     const ids = data.map((rule) => rule.id);
     // The rules of Amazon, DHL, Hermes, DPD Germany, UPS, FedEx, USPS, Evri and Canada Post moved
-    // into those providers (open-parcels server).
+    // into those providers (open-parcels server), those of shops with a sender domain of their own
+    // into data-only providers (open-parcels-providers, 2.0.0-dev.21).
     const old = [
-      ...["aliexpress", "auspost", "berrybase", "dpd-pl", "ebay"].map((name) => `parcel-${name}`),
-      ...["gls", "inpost", "jlcpcb", "poczta-polska", "royalmail"].map((name) => `parcel-${name}`),
-      ...["berrybase", "ebay", "jlcpcb", "shopify"].map((name) => `order-${name}`),
-      "return-paypal",
+      ...["auspost", "dpd-pl", "ebay", "ebay-relay"].map((name) => `parcel-${name}`),
+      ...["gls", "inpost", "poczta-polska", "royalmail"].map((name) => `parcel-${name}`),
+      ...["ebay", "mmoga", "rasppishop", "shopify"].map((name) => `order-${name}`),
+      "parcel-rasppishop",
+      "return-ebay",
+      "dunning-ksp",
     ];
     expect(ids).toEqual(expect.arrayContaining(old));
   });

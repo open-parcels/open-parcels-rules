@@ -7,12 +7,19 @@ come in rule-id order.
 ## Rules that live in a provider
 
 The rules of a shop or carrier that has its own provider move into that provider (Amazon, DHL,
-Hermes, DPD Germany, UPS, FedEx, USPS, Evri and Canada Post so far, in the open-parcels server). A provider ships its rules in this same format
+Hermes, DPD Germany, UPS, FedEx, USPS, Evri and Canada Post so far, in the open-parcels server).
+Since 2.0.0-dev.21 the shops with a sender domain of their own read theirs in data-only providers
+(`open-parcels-providers`, a manifest and `email-rules.json`, no code): AliExpress, BerryBase,
+boykisser.gg, Eneba, Fanatical, GAMIVO, GOG.com, Humble Bundle, Instant Gaming, JLCPCB, MediaMarkt,
+Mindfactory, Netto Online, OTTO, PayPal, reichelt, Steam, Temu and Zalando. A provider ships its rules in this same format
 and reads the emails routed to it with `withEmailRules(rules, definitions)`: these rules with the
 provider's rules in place of the shared ones. The shared `ignore` rules still apply; schema.org
 markup and the format-detection fallback work as before, since carriers and formats stay here.
 What stays in `data/mail/` are the rules of shops and carriers without a provider, the `ignore`
-rules and rules for senders that relay for many shops (marketplace relays, `allegromail.pl`).
+rules, rules for senders that relay for many shops (eBay's member relays, Shopify, `allegromail.pl`),
+eBay's own rules (its own emails and its member relays share one domain suffix, so no provider can
+claim one without the other yet), the KSP dunning rule, and MMOGA and Rasppishop: their emails
+fail DKIM and DMARC, so an inbox that checks senders would no longer read them in a provider.
 The example below is an older version of `parcel-dhl`, kept here for its shape.
 
 ```yaml
@@ -85,7 +92,7 @@ For the few things a regex cannot express, a rule may name code in
   subject and text, with the sender domain and the rule's carrier (or the one named in the
   email) as hints, and adds every number with a confidence of at least 0.5. When all of them
   belong to one carrier and the email names none, that carrier is used. Shops and marketplaces
-  whose carrier varies (eBay, OTTO, Zalando, JLCPCB, BerryBase) and carriers with several
+  whose carrier varies (eBay; and in their providers OTTO, Zalando, JLCPCB, BerryBase) and carriers with several
   number formats use it instead of a loose digit regex.
 
 Add another only when data cannot do the job, and document it here.
