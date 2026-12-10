@@ -473,6 +473,26 @@ class _Hit:
     end: int
 
 
+_SAMPLE_WORDS = re.compile(r"EXAMPLE|SAMPLE|DUMMY|XXXXX")
+
+
+def _patterned(digits: str) -> bool:
+    if len(digits) < 6:
+        return False
+    steps = {(int(b) - int(a)) % 10 for a, b in zip(digits, digits[1:])}
+    return steps in ({0}, {1}, {9})
+
+
+def is_placeholder(tracking_number: str) -> bool:
+    """True for a number nobody ships with (one repeated digit, a straight run like 123456789,
+    also before a check digit, or a sample word). Mirrors src/tracking/placeholder.ts."""
+    upper = tracking_number.upper()
+    if _SAMPLE_WORDS.search(upper):
+        return True
+    digits = re.sub(r"\D", "", upper)
+    return _patterned(digits) or _patterned(digits[:-1])
+
+
 def _scan_line(rules: Rules, line: str, index: int) -> list[_Hit]:
     hits = []
     for kind in rules.types:
@@ -481,7 +501,7 @@ def _scan_line(rules: Rules, line: str, index: int) -> list[_Hit]:
             if not raw:
                 continue
             result = _check_type(kind, _no_spaces(raw).upper())
-            if result is None:
+            if result is None or is_placeholder(_no_spaces(raw).upper()):
                 continue
             # The span without surrounding spaces, as the TypeScript engine measures it.
             start = match.start() + len(raw) - len(_JS_LEADING.sub("", raw))

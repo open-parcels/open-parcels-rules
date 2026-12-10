@@ -44,5 +44,5 @@ tests:
   - fixture: gls-pl-delivered.eml
     expect:
       - ruleId: parcel-gls
-        trackingNumbers: ["12345678901"]
+        trackingNumbers: ["52918406371"]
         status: delivered

@@ -3,6 +3,7 @@ import { carrierForDomain, lookupCarrier } from "../carriers.ts";
 import type { DetectHints, TrackingCandidate } from "../types.ts";
 import type { CompiledTrackingType } from "./compile.ts";
 import type { TypeMatch } from "./validate.ts";
+import { isPlaceholder } from "./placeholder.ts";
 import { matchType } from "./validate.ts";
 
 interface Hit {
@@ -40,7 +41,7 @@ function scanLine(context: Context, line: string, lineIndex: number): Hit[] {
         continue;
       }
       const match = matchType(type, found[0]);
-      if (match === null) continue;
+      if (match === null || isPlaceholder(match.trackingNumber)) continue;
       const leading = found[0].length - found[0].trimStart().length;
       const start = found.index + leading;
       const end = found.index + found[0].trimEnd().length;

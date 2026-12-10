@@ -48,7 +48,7 @@ import type { Rules, ParcelStatus, CarrierInfo, TrackingCandidate } from "open-p
 | `carriers(rules)` | Every `CarrierInfo`. |
 | `findCarrier(rules, nameOrAlias)` | A carrier by id, name or alias; case, accents and punctuation are ignored. |
 | `trackingUrl(rules, carrierId, number, locale?, params?)` | The tracking page: tries the full locale tag, then the language, then `default`, skipping a template whose placeholders (such as `{postcode}`) `params` does not fill. |
-| `detectTrackingNumbers(rules, text, hints?)` | Every plausible `{ carrier, trackingNumber, confidence, checksumValid, types }`, best first. |
+| `detectTrackingNumbers(rules, text, hints?)` | Every plausible `{ carrier, trackingNumber, confidence, checksumValid, types }`, best first. Placeholder numbers (one repeated digit, a straight run like `123456789` with or without a check digit, or a word like EXAMPLE) are never returned. |
 | `mapStatus(rules, carrier, { code?, text?, fields? })` | `{ status, pickup?, confirmed, stage?, label? }` or `null` when the table lacks the value. |
 | `ignoredStatus(rules, carrier, raw)` | The email event an `ignore` entry gives the value (`order_cancelled`, `refund_issued`, ...), or `null`. |
 | `findCarrierKey(rules, carrier, name)` | `{ carrier, name, purpose, source, lastVerified, value }` from `keys.yaml`, or `undefined`. |
