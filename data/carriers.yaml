@@ -735,6 +735,9 @@ carriers:
   - id: seur
     name: SEUR
     countries: [ES]
+    tracking_urls:
+      # As SEUR's own WooCommerce plugin builds it (SEUROficial/Wocommerce, tracking-front.php).
+      default: "https://www.seur.com/livetracking/pages/seguimiento-online.do?segOnlineIdentificador={tracking_number}"
 
   - id: shopee_xpress
     name: Shopee Xpress
@@ -823,6 +826,9 @@ carriers:
     name: UniUni
     countries: [CA, US]
     tracking_number_pattern: { pattern: "^[A-Z0-9]{8,40}$", flags: [i] }
+    tracking_urls:
+      # The tracking page reads `no` from its query string.
+      default: "https://www.uniuni.com/tracking/?no={tracking_number}"
 
   - id: vinted_go
     name: Vinted Go

@@ -57,6 +57,13 @@ describe("trackingUrl", () => {
     );
   });
 
+  it("links SEUR and UniUni the way their own sites do", () => {
+    expect(trackingUrl(rules, "seur", "X1")).toBe(
+      "https://www.seur.com/livetracking/pages/seguimiento-online.do?segOnlineIdentificador=X1",
+    );
+    expect(trackingUrl(rules, "uniuni", "X1")).toBe("https://www.uniuni.com/tracking/?no=X1");
+  });
+
   it("ignores params a template does not name, and cannot override the number", () => {
     expect(trackingUrl(rules, "evri", "X1", undefined, { tracking_number: "Y2", other: "z" })).toBe(
       "https://www.evri.com/track/parcel/X1/details",
@@ -65,6 +72,6 @@ describe("trackingUrl", () => {
 
   it("answers undefined for an unknown carrier or one without a page", () => {
     expect(trackingUrl(rules, "no_such_carrier", "X1")).toBeUndefined();
-    expect(trackingUrl(rules, "seur", "X1")).toBeUndefined();
+    expect(trackingUrl(rules, "ampere", "X1")).toBeUndefined();
   });
 });
