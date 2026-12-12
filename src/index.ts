@@ -22,6 +22,14 @@ import type {
 } from "./types.ts";
 
 export { loadRules } from "./load.ts";
+export {
+  compileTrackingFormats,
+  matchTrackingFormats,
+  trackingFormatSchema,
+  type CompiledFormats,
+  type FormatMatch,
+  type TrackingFormat,
+} from "./tracking/formats.ts";
 export { rulesFromBundle, withEmailRules } from "./rules.ts";
 /** An email rule as a provider ships it: the format of `schema/mail-rule.schema.json`. */
 export type { MailRuleInput as EmailRuleDefinition } from "./schema/mail.ts";
