@@ -25,6 +25,7 @@ entries:
   - { match: { code: "colissimo:DESLIVD" }, status: delivered }
   - { match: { code: "colissimo:DESOBS" }, status: delivered }
   - { match: { code: "colissimo:DESLIVHD" }, status: delivered }
+  - { match: { code: "colissimo:DESBAL" }, status: delivered }
   - { match: { code: "colissimo:DESMDREXP" }, status: returning }
   - { match: { code: "colissimo:DISINS" }, status: at_pickup_point, pickup: true }
   - { match: { code: "chronopost:PC1" }, status: in_transit }
@@ -62,6 +63,7 @@ tests:
   - { input: { code: "colissimo:DESLIVD" }, status: delivered }
   - { input: { code: "colissimo:DESOBS" }, status: delivered }
   - { input: { code: "colissimo:DESLIVHD" }, status: delivered }
+  - { input: { code: "colissimo:DESBAL" }, status: delivered }
   - { input: { code: "colissimo:DESMDREXP" }, status: returning }
   - { input: { code: "chronopost:PC1" }, status: in_transit }
   - { input: { code: "chronopost:ET1" }, status: in_transit }

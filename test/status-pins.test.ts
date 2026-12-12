@@ -20,7 +20,7 @@ const PINS = [
     provider: "La Poste",
     carrier: "la_poste",
     scope: "",
-    delivered: ["chronopost:DI1", "colissimo:DESLIVD", "colissimo:DESLIVHD", "colissimo:DESOBS"],
+    delivered: ["chronopost:DI1", "colissimo:DESBAL", "colissimo:DESLIVD", "colissimo:DESLIVHD", "colissimo:DESOBS"],
     returning: ["chronopost:RE1", "colissimo:DESMDREXP"],
   },
   {
