@@ -22,14 +22,9 @@ import type {
 } from "./types.ts";
 
 export { loadRules } from "./load.ts";
-export {
-  compileTrackingFormats,
-  matchTrackingFormats,
-  trackingFormatSchema,
-  type CompiledFormats,
-  type FormatMatch,
-  type TrackingFormat,
-} from "./tracking/formats.ts";
+/** A carrier's check-digit algorithm, for providers' own number checks (decision record 0008). */
+export { verifyChecksum } from "./tracking/checksums.ts";
+export type { Checksum } from "./schema/tracking.ts";
 export { rulesFromBundle, withEmailRules } from "./rules.ts";
 /** An email rule as a provider ships it: the format of `schema/mail-rule.schema.json`. */
 export type { MailRuleInput as EmailRuleDefinition } from "./schema/mail.ts";
