@@ -19,8 +19,10 @@ function timed(mail: EmailInput): number {
 }
 
 describe("mail parts are bounded before any pattern runs", () => {
-  it("collapses whitespace runs and blank lines and cuts long parts", () => {
-    expect(boundedPart("a \t  b\r\n\r\n\r\n\r\nc", 100)).toBe("a b\n\nc");
+  it("cuts long whitespace runs and blank lines short, keeping column gaps, and cuts long parts", () => {
+    expect(boundedPart("Item A   2", 100)).toBe("Item A   2");
+    expect(boundedPart(`a${" ".repeat(50)}b`, 100)).toBe(`a${" ".repeat(8)}b`);
+    expect(boundedPart(`a${"\n".repeat(20)}b`, 100)).toBe(`a${"\n".repeat(5)}b`);
     expect(boundedPart("x".repeat(50), 10)).toHaveLength(10);
   });
 

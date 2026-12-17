@@ -52,17 +52,25 @@ export const MAX_SUBJECT_CHARS = 1_000;
 /** A text or HTML part longer than this is cut; real shipping mails are far shorter. */
 export const MAX_PART_CHARS = 100_000;
 
+/** Longer runs of spaces and tabs are cut to this; column gaps in shop mails stay as they are. */
+const MAX_SPACE_RUN = 8;
+/** Longer runs of (blank) lines are cut to this many line breaks. */
+const MAX_LINE_RUN = 5;
+
 /**
- * Bounds what every pattern runs over (AU-4-1, AU-4-2): a part is cut to a sane size and each run
- * of spaces or tabs becomes one space, and each run of blank lines one blank line. A pattern that
- * backtracks over whitespace then stays fast whatever a sender puts in a mail.
+ * Bounds what every pattern runs over (AU-4-1, AU-4-2): a part is cut to a sane size, and runs of
+ * spaces or tabs and of blank lines are cut short (not collapsed: rules read a gap of two or more
+ * spaces as a column). A pattern that backtracks over whitespace then stays fast whatever a sender
+ * puts in a mail.
  */
 export function boundedPart(value: string, max: number): string {
   return value
     .slice(0, max)
-    .replace(/\r\n?/gu, "\n")
-    .replace(/[^\S\n]+/gu, " ")
-    .replace(/(?: ?\n){3,}/gu, "\n\n");
+    .replace(new RegExp(`([^\\S\\n]{${String(MAX_SPACE_RUN)}})[^\\S\\n]+`, "gu"), "$1")
+    .replace(
+      new RegExp(`((?:[^\\S\\n]*\\n){${String(MAX_LINE_RUN)}})(?:[^\\S\\n]*\\n)+`, "gu"),
+      "$1",
+    );
 }
 
 function prepare(input: EmailInput): Prepared {
