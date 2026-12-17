@@ -34,7 +34,8 @@ const SUBJECT_EVENTS: readonly (readonly [EmailEvent, RegExp])[] = [
 
 /** An order number the subject labels: "order #1042", "Bestellung 12345", "Order No. A-77". */
 const ORDER_NUMBER =
-  /\b(?:order|bestellung|auftrag)\s*(?:no\.?|number|nr\.?|nummer)?\s*[:#]?\s*#?(?<number>[A-Z0-9-]*\d[A-Z0-9-]*)\b/iu;
+  // Each optional part owns the spaces before it: three adjacent `\s*` made this cubic (AU-4-1).
+  /\b(?:order|bestellung|auftrag)(?:\s*(?:no\.?|number|nr\.?|nummer))?(?:\s*[:#])?\s*#?(?<number>[A-Z0-9-]*\d[A-Z0-9-]*)\b/iu;
 
 export function genericReturn(
   rules: Rules,

@@ -47,9 +47,34 @@ export function senderAddress(from: string): string {
   return (bracketed ?? bare ?? from).trim().toLowerCase();
 }
 
-function prepare(mail: EmailInput): Prepared {
+/** A subject longer than this is cut: no shop writes one, and patterns run over it. */
+export const MAX_SUBJECT_CHARS = 1_000;
+/** A text or HTML part longer than this is cut; real shipping mails are far shorter. */
+export const MAX_PART_CHARS = 100_000;
+
+/**
+ * Bounds what every pattern runs over (AU-4-1, AU-4-2): a part is cut to a sane size and each run
+ * of spaces or tabs becomes one space, and each run of blank lines one blank line. A pattern that
+ * backtracks over whitespace then stays fast whatever a sender puts in a mail.
+ */
+export function boundedPart(value: string, max: number): string {
+  return value
+    .slice(0, max)
+    .replace(/\r\n?/gu, "\n")
+    .replace(/[^\S\n]+/gu, " ")
+    .replace(/(?: ?\n){3,}/gu, "\n\n");
+}
+
+function prepare(input: EmailInput): Prepared {
+  // Everything downstream (rules, return details, schema.org markup) reads this bounded copy.
+  const mail: EmailInput = {
+    ...input,
+    subject: boundedPart(input.subject, MAX_SUBJECT_CHARS),
+    ...(input.text === undefined ? {} : { text: boundedPart(input.text, MAX_PART_CHARS) }),
+    ...(input.html === undefined ? {} : { html: input.html.slice(0, 4 * MAX_PART_CHARS) }),
+  };
   const address = senderAddress(mail.from);
-  const html = mail.html === undefined ? "" : htmlToText(mail.html);
+  const html = mail.html === undefined ? "" : boundedPart(htmlToText(mail.html), MAX_PART_CHARS);
   const text = mail.text ?? html;
   return {
     address,
