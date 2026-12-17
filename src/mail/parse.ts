@@ -357,6 +357,14 @@ export function isIgnoredEmail(rules: Rules, mail: EmailInput): boolean {
   return rules.mailRules.some((rule) => rule.kind === "ignore" && ruleApplies(rule, prepared));
 }
 
+/** A result without the links a forged mail could point anywhere. */
+function withoutLinks(result: EmailParseResult): EmailParseResult {
+  const { trackingUrl: _link, return: details, ...rest } = result;
+  if (details === undefined) return rest;
+  const { labelUrl: _label, ...kept } = details;
+  return { ...rest, return: kept };
+}
+
 export function parseEmailWith(rules: Rules, mail: EmailInput): EmailParseResult[] {
   const prepared = prepare(mail);
   const applying = rules.mailRules.filter((rule) => ruleApplies(rule, prepared));
@@ -365,10 +373,11 @@ export function parseEmailWith(rules: Rules, mail: EmailInput): EmailParseResult
   const results: EmailParseResult[] = [];
   for (const rule of applying) {
     const result = applyRule(rules, rule, prepared);
-    if (result !== null) results.push(result);
+    if (result !== null) results.push(mail.authenticated ? result : withoutLinks(result));
   }
-  results.push(...schemaOrgResults(rules, prepared));
+  // Markup and the generic return trust nothing but the From, so they need it verified (AU-4-4).
+  if (mail.authenticated) results.push(...schemaOrgResults(rules, prepared));
   if (results.length > 0) return results;
-  const generic = genericReturn(rules, prepared.mail, prepared.parts);
+  const generic = mail.authenticated ? genericReturn(rules, prepared.mail, prepared.parts) : null;
   return generic === null ? fallback(rules, prepared) : [generic];
 }

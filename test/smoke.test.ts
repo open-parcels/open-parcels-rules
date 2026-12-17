@@ -61,6 +61,7 @@ describe("built package", () => {
     ).toBe("2026-11-19T00:00:00+01:00");
     const mail = {
       from: "DHL Paket <noreply@dhl.de>",
+      authenticated: true,
       subject: "Ihr DHL Paket kommt heute",
       text: "Sendungsnummer: 00340434123456789012",
     };

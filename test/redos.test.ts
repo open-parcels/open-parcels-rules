@@ -33,24 +33,29 @@ describe("mail parts are bounded before any pattern runs", () => {
 
   it("reads a return subject of any sender with a huge run of spaces quickly (AU-4-1)", () => {
     const subject = `Your return request for order${" ".repeat(20_000)}x`;
-    expect(timed({ from: "someone@unknown.example", subject, text: "Hello" })).toBeLessThan(
-      BUDGET_MS,
-    );
+    expect(
+      timed({ from: "someone@unknown.example", authenticated: true, subject, text: "Hello" }),
+    ).toBeLessThan(BUDGET_MS);
   });
 
   it("reads a forged eBay mail with a huge whitespace body quickly (AU-4-2)", () => {
     const text = `Item: ${"word ".repeat(10)}${" ".repeat(400_000)}\n${"\n \t".repeat(50_000)}Artikelnr.:`;
-    const mail = { from: "ebay@ebay.de", subject: "Your eBay order is confirmed", text };
+    const mail = {
+      from: "ebay@ebay.de",
+      authenticated: true,
+      subject: "Your eBay order is confirmed",
+      text,
+    };
     expect(timed(mail)).toBeLessThan(BUDGET_MS);
-    const { from, subject } = mail;
-    expect(timed({ from, subject, html: `<p>${text}</p>` })).toBeLessThan(BUDGET_MS);
+    const { from, authenticated, subject } = mail;
+    expect(timed({ from, authenticated, subject, html: `<p>${text}</p>` })).toBeLessThan(BUDGET_MS);
   });
 
   it("reads a From header that is one long token without an address quickly (AU-4-7)", () => {
     const from = `${"a".repeat(200_000)} <shop@example.com>`;
-    expect(timed({ from: "a".repeat(200_000), subject: "Hi", text: "Hello" })).toBeLessThan(
-      BUDGET_MS,
-    );
+    expect(
+      timed({ from: "a".repeat(200_000), authenticated: true, subject: "Hi", text: "Hello" }),
+    ).toBeLessThan(BUDGET_MS);
     expect(senderAddress(from)).toBe("shop@example.com");
     expect(senderAddress('"Shop" shop@example.com')).toBe("shop@example.com");
   });

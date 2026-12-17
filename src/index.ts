@@ -187,7 +187,8 @@ export function isBoilerplateItemTitle(title: string): boolean {
 
 /** True when an `ignore` mail rule drops a mail with this sender and subject. */
 export function ignoredEmail(rules: Rules, from: string, subject: string): boolean {
-  return isIgnoredEmail(rules, { from, subject });
+  // Ignore rules read only sender and subject; whether the From is verified changes nothing.
+  return isIgnoredEmail(rules, { from, subject, authenticated: false });
 }
 
 /** Every rule result for a mail; a format-detection fallback when no rule applies. */

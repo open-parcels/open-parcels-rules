@@ -44,7 +44,11 @@ const window: ArrivalWindow | null = parseArrival(rules, "heute", {
   now: new Date(),
   timeZone: "UTC",
 });
-const mails: EmailParseResult[] = parseEmail(rules, { from: "a@b.c", subject: "s" });
+const mails: EmailParseResult[] = parseEmail(rules, {
+  from: "a@b.c",
+  subject: "s",
+  authenticated: true,
+});
 const rule: EmailRuleDefinition = {
   id: "parcel-example",
   name: "Example",

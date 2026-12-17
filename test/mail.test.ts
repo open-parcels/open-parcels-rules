@@ -140,8 +140,12 @@ describe("parseEmail beyond the rules", () => {
         trackingUrl,
       };
       const html = `<script type="application/ld+json">${JSON.stringify(delivery)}</script>`;
-      return parseEmail(rules, { from: "notices@yodel.co.uk", subject: "Shipped", html })[0]
-        ?.trackingUrl;
+      return parseEmail(rules, {
+        from: "notices@yodel.co.uk",
+        authenticated: true,
+        subject: "Shipped",
+        html,
+      })[0]?.trackingUrl;
     };
     const ups = "https://wwwapps.ups.com/tracking?n=1";
     expect(linkOf("UPS", ups)).toBe(ups);
@@ -171,6 +175,7 @@ describe("parseEmail beyond the rules", () => {
   it("falls back to format detection for a carrier mail with a labelled number", () => {
     const results = parseEmail(rules, {
       from: "info@dhl.com",
+      authenticated: true,
       subject: "Shipment update",
       text: "Hello,\nTracking number: 00340434123456789012\n",
     });
@@ -188,6 +193,7 @@ describe("parseEmail beyond the rules", () => {
   it("reads a bare SSCC as DHL's 00 and SSCC only when the mail names DHL", () => {
     const shipped = (text: string): EmailInput => ({
       from: "service@ebay.de",
+      authenticated: true,
       subject: "Deine Sendung ist unterwegs",
       text,
     });
@@ -209,6 +215,7 @@ describe("parseEmail beyond the rules", () => {
   it("needs a tracking word or link next to a detected number", () => {
     const results = parseEmail(rules, {
       from: "info@dhl.com",
+      authenticated: true,
       subject: "Your invoice",
       text: "Hello,\nCustomer reference 00340434123456789012\n",
     });
@@ -218,6 +225,7 @@ describe("parseEmail beyond the rules", () => {
   it("accepts a number inside a tracking link", () => {
     const [result] = parseEmail(rules, {
       from: "info@dhl.com",
+      authenticated: true,
       subject: "Shipment update",
       text: "See https://www.dhl.de/verfolgen.html?piececode=00340434123456789012\n",
     });
@@ -227,6 +235,7 @@ describe("parseEmail beyond the rules", () => {
   it("ignores numbers that are only part of a longer link token", () => {
     const results = parseEmail(rules, {
       from: "info@dhl.com",
+      authenticated: true,
       subject: "Track your shipment",
       text:
         "Track your shipment\n" +
@@ -239,6 +248,7 @@ describe("parseEmail beyond the rules", () => {
   it("accepts a whole link value next to a tracking word", () => {
     const [result] = parseEmail(rules, {
       from: "info@dhl.com",
+      authenticated: true,
       subject: "Shipment update",
       text: "Tracking number: http://nolp.dhl.de/nextt-online-public/set_identcodes.do?idc=00340434123456789012\n",
     });
@@ -274,11 +284,57 @@ describe("parseEmail beyond the rules", () => {
   it("returns no arrival without a mail date to anchor relative days", () => {
     const results = parseEmail(withEmailRules(rules, [providerRule]), {
       from: "noreply@dhl.de",
+      authenticated: true,
       subject: "Ihr DHL Paket kommt heute",
       text: "Sendungsnummer: 00340434123456789012\nZustellung heute zwischen 14:00 und 18:00 Uhr",
     });
     expect(results[0]?.arrival).toBeUndefined();
     expect(results[0]?.trackingNumbers).toEqual(["00340434123456789012"]);
+  });
+});
+
+describe("mail whose sender is not verified (AU-4-4)", () => {
+  const linkRules = withEmailRules(rules, [
+    {
+      id: "return-example",
+      name: "Example returns",
+      kind: "return",
+      senders: { domains: ["dhl.de"] },
+      carrier: "dhl_deutsche_post",
+      extract: {
+        tracking_number: [{ pattern: "(?<tracking_number>\\d{20})" }],
+        tracking_url: [{ pattern: "(?<tracking_url>https://www\\.dhl\\.de/\\S+)" }],
+      },
+      tests: [{ fixture: "example.eml", expect: [] }],
+    },
+  ]);
+  const text = [
+    "Sendungsnummer: 00340434123456789012",
+    "Verfolgen: https://www.dhl.de/verfolgen?piececode=00340434123456789012",
+    "Rücksendeetikett",
+    "Etikett drucken (https://www.dhl.de/retoure/label?id=EXAMPLE1)",
+  ].join("\n");
+  const read = (authenticated: boolean) =>
+    parseEmail(linkRules, { from: "noreply@dhl.de", authenticated, subject: "Retoure", text })[0];
+
+  it("keeps a rule's numbers but drops every link", () => {
+    expect(read(true)).toMatchObject({
+      trackingUrl: "https://www.dhl.de/verfolgen?piececode=00340434123456789012",
+      return: { labelUrl: "https://www.dhl.de/retoure/label?id=EXAMPLE1" },
+    });
+    const forged = read(false);
+    expect(forged?.trackingNumbers).toEqual(["00340434123456789012"]);
+    expect(forged).not.toHaveProperty("trackingUrl");
+    expect(forged?.return).toBeDefined();
+    expect(forged?.return).not.toHaveProperty("labelUrl");
+  });
+
+  it("reads no schema.org markup", () => {
+    const genuine = fixture("schema-org-jsonld.eml");
+    expect(parseEmail(rules, genuine).map((result) => result.ruleId)).toContain("schema.org");
+    const results = parseEmail(rules, { ...genuine, authenticated: false });
+    expect(results.map((result) => result.ruleId)).not.toContain("schema.org");
+    expect(results.flatMap((result) => result.trackingUrl ?? [])).toEqual([]);
   });
 });
 
@@ -289,6 +345,7 @@ describe("a provider's own email rules (withEmailRules)", () => {
     expect(
       parseEmail(own, {
         from: "noreply@dhl.de",
+        authenticated: true,
         subject: "Ihr Paket kommt",
         text: "Sendungsnummer: 00340434123456789012",
       }),
@@ -309,6 +366,7 @@ describe("a provider's own email rules (withEmailRules)", () => {
     expect(
       parseEmail(own, {
         from: "noreply@dhl.de",
+        authenticated: true,
         subject: "Newsletter",
         text: "Sendungsnummer: 00340434123456789012",
       }),
@@ -337,6 +395,7 @@ function jsonLdMail(from: string, delivery: Record<string, unknown>): EmailInput
   const json = JSON.stringify({ "@context": "https://schema.org", ...delivery });
   return {
     from,
+    authenticated: true,
     subject: "Your order",
     html: `<html><head><script type="application/ld+json">${json}</script></head></html>`,
   };
@@ -349,7 +408,12 @@ describe("hostile mail (RU-002 to RU-005)", () => {
     );
     expect(htmlToText("<p>Hi &#x110000;</p>")).toBe("Hi \uFFFD");
     expect(() =>
-      parseEmail(rules, { from: "a@example.com", subject: "x", html: "&#x110000;" }),
+      parseEmail(rules, {
+        from: "a@example.com",
+        authenticated: true,
+        subject: "x",
+        html: "&#x110000;",
+      }),
     ).not.toThrow();
   });
 
@@ -360,7 +424,12 @@ describe("hostile mail (RU-002 to RU-005)", () => {
     const nested = `ParcelDelivery<script type="application/ld+json">{"@type":"ParcelDelivery","carrier":${deep}}</script>`;
     expect(() => extractSchemaOrg(nested)).not.toThrow();
     expect(() =>
-      parseEmail(rules, { from: "notices@yodel.co.uk", subject: "x", html: nested }),
+      parseEmail(rules, {
+        from: "notices@yodel.co.uk",
+        authenticated: true,
+        subject: "x",
+        html: nested,
+      }),
     ).not.toThrow();
   });
 

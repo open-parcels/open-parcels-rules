@@ -89,6 +89,8 @@ export function parseEml(raw: string, timeZone?: string): EmailInput {
   const dateHeader = root.headers.get("date");
   return {
     from: decodeWords(root.headers.get("from") ?? ""),
+    // The fixtures stand for genuine mail whose sender the server verified.
+    authenticated: true,
     subject: decodeWords(root.headers.get("subject") ?? ""),
     ...(body.text === undefined ? {} : { text: body.text }),
     ...(body.html === undefined ? {} : { html: body.html }),

@@ -102,6 +102,12 @@ export interface EmailInput {
   readonly date?: Date;
   /** Time zone for arrival dates in the mail; defaults to UTC. */
   readonly timeZone?: string;
+  /**
+   * The caller verified that the mail comes from the domain in its From (DKIM, DMARC). When
+   * false, the From may be forged: no schema.org markup results, no generic-return results and
+   * no links (`trackingUrl`, `return.labelUrl`) from any rule (AU-4-4).
+   */
+  readonly authenticated: boolean;
 }
 
 /** An amount of money with its ISO 4217 currency code. */

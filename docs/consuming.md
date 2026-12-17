@@ -93,6 +93,7 @@ a daylight-saving change carries two different offsets. Whole days end at the ne
 ```ts
 parseEmail(rules, {
   from: '"DHL Paket" <noreply@dhl.de>',
+  authenticated: true,  // required: DKIM/DMARC verified the From domain (see below)
   subject: "Ihr DHL Paket kommt heute",
   text,                 // optional
   html,                 // optional; used as text when there is no plain part
@@ -104,6 +105,11 @@ parseEmail(rules, {
 Each result has `ruleId`, `kind`, `trackingNumbers`, `orderNumbers` and, when found,
 `carrier`, `status`, `event`, `arrival`, `items`, `trackingUrl`, `pickupCode` and `total`
 (`{ amount, currency }`, what the order costs; `parseMoney(text, currency?)` reads one).
+
+**`authenticated`** is required. Pass `true` only when you verified that the mail comes from
+the domain in its From (DKIM or DMARC passed). With `false` the From may be forged, so the
+engine gives no schema.org markup results, no generic-return results and no links
+(`trackingUrl`, `return.labelUrl`) from any rule; numbers, status and the rest still come.
 
 **`pickupCode` is a secret**: it opens a locker or proves identity at a counter. Show it to
 the recipient, store it like a credential, and never write it to logs, metrics or error

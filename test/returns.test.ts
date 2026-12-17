@@ -14,6 +14,7 @@ const ORDER = "302-0000000-0000001";
 function mail(subject: string, text: string, from = "returns@shop.example.com"): EmailInput {
   return {
     from,
+    authenticated: true,
     subject,
     text,
     date: new Date("2026-11-18T09:00:00Z"),
@@ -123,6 +124,14 @@ describe("return emails of shops no rule knows", () => {
     expect(
       parseEmail(rules, mail("Rückerstattung zu Ihrer Bestellung 3100042", "Erstattet."))[0],
     ).toMatchObject({ event: "refund_issued", orderNumbers: ["3100042"] });
+  });
+
+  it("reads none from a mail whose sender is not verified (AU-4-4)", () => {
+    const forged = {
+      ...mail("Return requested for order #3100042", summary),
+      authenticated: false,
+    };
+    expect(parseEmail(rules, forged)).toEqual([]);
   });
 
   it("leaves emails without a return word or an order number alone", () => {

@@ -66,7 +66,13 @@ mapStatus(rules, "hermes", { code: "ZUGESTELLT_PAKETSHOP" });
 parseArrival(rules, "Zustellung heute 17h - 19h", { now: new Date(), timeZone: "Europe/Berlin" });
 // { from: "...T17:00:00+01:00", to: "...T19:00:00+01:00", allDay: false, matched: "Zustellung heute 17h - 19h" }
 
-parseEmail(rules, { from: "noreply@dhl.de", subject: "Ihr DHL Paket kommt heute", text, date });
+parseEmail(rules, {
+  from: "noreply@dhl.de",
+  authenticated: true, // DKIM/DMARC verified the From domain
+  subject: "Ihr DHL Paket kommt heute",
+  text,
+  date,
+});
 ```
 
 The full API, with every option, is in [`docs/consuming.md`](docs/consuming.md). Email results

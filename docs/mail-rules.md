@@ -119,14 +119,21 @@ subject such as "Your return of …".
 
 ## Beyond the rules
 
+The caller says whether it verified the sender (`authenticated`, DKIM or DMARC). For a mail
+it did not verify, rule results keep their numbers, status and the rest but lose every link
+(`trackingUrl`, `return.labelUrl`), and the schema.org and generic-return results below are
+not read at all.
+
 - **schema.org**: `ParcelDelivery` in JSON-LD (`<script type="application/ld+json">`) or
-  microdata gives an extra result with `ruleId: "schema.org"`. Emails without the word
-  `ParcelDelivery` cost nothing.
+  microdata gives an extra result with `ruleId: "schema.org"`, only for a mail the caller
+  marked `authenticated` and from a known sender. Its `trackingUrl` is kept only on a host of
+  the carrier it names. Emails without the word `ParcelDelivery` cost nothing.
 - **Return emails of other shops**: when no rule and no markup applies, an email whose subject
   speaks of a return or refund ("Return requested for order #1042", "Rückerstattung zu Ihrer
   Bestellung 12345") and names the order there gives a `return` result with
   `ruleId: "generic-return"` (exported as `GENERIC_RETURN_RULE`), its event read from the
-  subject, from any sender: its order is the sender's. The `ignore` rules still apply.
+  subject, from any sender of a mail marked `authenticated`: its order is the sender's. The
+  `ignore` rules still apply.
 - **Fallback**: when no rule, no markup and no return wording applies, an email from a known sender (a carrier
   domain in `carriers.yaml`, or a domain a non-`ignore` email rule reads) is scanned for tracking
   numbers; numbers with a confidence of at least 0.6 give a result with `ruleId: "fallback"`.
