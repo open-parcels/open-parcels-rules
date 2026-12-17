@@ -24,7 +24,21 @@
     {
       "text": "Your shipments LX123123120DE and 00340434111111111117 are on their way",
       "numbers": ["00340434111111111117", "LX123123120DE"]
-    }
+    },
+    {
+      "text": "Deine Sendung mit der Nummer 340123450001234565 haben wir heute mit DHL verschickt.",
+      "numbers": ["00340123450001234565"]
+    },
+    {
+      "text": "Deine Sendung ist unterwegs.\nPaketnummer: 3401 2345 0001 2345 65\nDein dhl-Paket",
+      "numbers": ["00340123450001234565"]
+    },
+    {
+      "text": "Deine Sendung mit der Nummer 340123450001234565 haben wir heute verschickt.",
+      "numbers": []
+    },
+    { "text": "Mit DHL verschickt, Paketnummer: 340123450001234566", "numbers": [] },
+    { "text": "DHLX Paketnummer: 340123450001234565", "numbers": [] }
   ],
   "status": [
     {

@@ -47,6 +47,28 @@
       }
     },
     {
+      "name": "DHL Paket (bare SSCC)",
+      "id": "dhl_paket_bare_sscc",
+      "description": "18-digit SSCC written without the application identifier 00, as some shops do (\"Deine Sendung mit der Nummer … haben wir mit DHL verschickt\"). DHL tracks it as 00 and the SSCC. The shape alone says nothing about the carrier, so detection reports it only when the same text names DHL.",
+      "regex": ["\\s*(?<SerialNumber>([0-9]\\s*){17})", "(?<CheckDigit>[0-9]\\s*)"],
+      "validation": {
+        "checksum": {
+          "name": "mod10",
+          "modulo": 10,
+          "evens_multiplier": 3,
+          "odds_multiplier": 1,
+          "reverse": false
+        }
+      },
+      "context_words": ["DHL"],
+      "prefix": "00",
+      "tracking_url": "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=%s",
+      "test_numbers": {
+        "valid": ["340123450001234565", "3401 2345 0001 2345 65", "481516234200000017"],
+        "invalid": ["340123450001234566", "34012345000123456", "3401234500012345650"]
+      }
+    },
+    {
       "name": "DHL Paket (12)",
       "id": "dhl_paket_12",
       "description": "12-digit DHL Paket number: 11 digits and a mod 10 check digit with weights 4 and 9.",

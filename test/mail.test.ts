@@ -185,6 +185,27 @@ describe("parseEmail beyond the rules", () => {
     ]);
   });
 
+  it("reads a bare SSCC as DHL's 00 and SSCC only when the mail names DHL", () => {
+    const shipped = (text: string): EmailInput => ({
+      from: "service@ebay.de",
+      subject: "Deine Sendung ist unterwegs",
+      text,
+    });
+    const named =
+      "Deine Sendung mit der Nummer 340123450001234565 haben wir heute mit DHL verschickt.";
+    expect(parseEmail(rules, shipped(`Hallo,\n${named}\n`))).toEqual([
+      expect.objectContaining({
+        ruleId: "fallback",
+        carrier: "dhl_deutsche_post",
+        trackingNumbers: ["00340123450001234565"],
+      }),
+    ]);
+    const unnamed = "Deine Sendung mit der Nummer 340123450001234565 haben wir heute verschickt.";
+    expect(parseEmail(rules, shipped(`Hallo,\n${unnamed}\n`))).toEqual([]);
+    const badCheck = "Mit DHL verschickt.\nPaketnummer: 340123450001234566\n";
+    expect(parseEmail(rules, shipped(badCheck))).toEqual([]);
+  });
+
   it("needs a tracking word or link next to a detected number", () => {
     const results = parseEmail(rules, {
       from: "info@dhl.com",

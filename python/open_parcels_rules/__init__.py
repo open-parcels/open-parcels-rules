@@ -248,6 +248,11 @@ class TrackingType:
     spec: dict[str, Any]
     exact: re.Pattern[str]
     search: re.Pattern[str]
+    # A word the scanned text must name for detection to report the format (a bare SSCC next
+    # to "DHL"); None for none. Mirrors the TypeScript engine's contextRegex.
+    context: re.Pattern[str] | None = None
+    # Put in front of the number as written to give the number the carrier tracks.
+    prefix: str = ""
 
 
 @dataclass
@@ -317,6 +322,13 @@ def scan_lines(text: str) -> list[str]:
     return pieces
 
 
+def _context_regex(words: list[str] | None) -> re.Pattern[str] | None:
+    """Whole words, ignoring case; the schema allows only letters, digits and spaces in them."""
+    if words is None:
+        return None
+    return re.compile(f"(?<![A-Za-z0-9])(?:{'|'.join(words)})(?![A-Za-z0-9])", re.IGNORECASE | re.ASCII)
+
+
 def load_rules(path: str | Path = DEFAULT_BUNDLE) -> Rules:
     bundle = json.loads(Path(path).read_text(encoding="utf-8"))
     types = []
@@ -335,6 +347,8 @@ def load_rules(path: str | Path = DEFAULT_BUNDLE) -> Rules:
                     spec=spec,
                     exact=re.compile(f"(?:{pattern})", re.ASCII),
                     search=re.compile(f"(?<![A-Za-z0-9])(?:{scan})(?![A-Za-z0-9])", re.ASCII),
+                    context=_context_regex(spec.get("context_words")),
+                    prefix=spec.get("prefix", ""),
                 )
             )
     courier_carriers: dict[str, str] = {}
@@ -493,9 +507,9 @@ def is_placeholder(tracking_number: str) -> bool:
     return _patterned(digits) or _patterned(digits[:-1])
 
 
-def _scan_line(rules: Rules, line: str, index: int) -> list[_Hit]:
+def _scan_line(types: list[TrackingType], line: str, index: int) -> list[_Hit]:
     hits = []
-    for kind in rules.types:
+    for kind in types:
         for match in kind.search.finditer(line):
             raw = match.group(0)
             if not raw:
@@ -506,7 +520,7 @@ def _scan_line(rules: Rules, line: str, index: int) -> list[_Hit]:
             # The span without surrounding spaces, as the TypeScript engine measures it.
             start = match.start() + len(raw) - len(_JS_LEADING.sub("", raw))
             end = match.start() + len(_JS_TRAILING.sub("", raw))
-            hits.append(_Hit(kind, _no_spaces(raw).upper(), result, index, start, end))
+            hits.append(_Hit(kind, kind.prefix + _no_spaces(raw).upper(), result, index, start, end))
     return hits
 
 
@@ -536,7 +550,9 @@ def _drop_contained(hits: list[_Hit]) -> list[_Hit]:
 def detect_tracking_numbers(rules: Rules, text: str) -> list[dict[str, Any]]:
     """Every valid number in the text with its carrier and format ids (no confidence model)."""
     found: dict[tuple[str, str], dict[str, Any]] = {}
-    hits = [hit for index, line in enumerate(scan_lines(text)) for hit in _scan_line(rules, line, index)]
+    # A format that needs a word of context only where the text has it.
+    types = [kind for kind in rules.types if kind.context is None or kind.context.search(text)]
+    hits = [hit for index, line in enumerate(scan_lines(text)) for hit in _scan_line(types, line, index)]
     for hit in _drop_contained(hits):
         if not hit.result["valid"]:
             continue

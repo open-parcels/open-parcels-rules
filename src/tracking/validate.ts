@@ -66,7 +66,7 @@ export function matchType(type: CompiledTrackingType, raw: string): TypeMatch | 
   }
   return {
     type,
-    trackingNumber,
+    trackingNumber: type.prefix + trackingNumber,
     checksumValid,
     valid: checksumValid !== false && lookupsPass,
     lookups,

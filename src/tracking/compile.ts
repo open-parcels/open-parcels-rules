@@ -23,6 +23,10 @@ export interface CompiledTrackingType {
   /** Unanchored and bounded by non-alphanumerics, for scanning text. */
   readonly search: RegExp;
   readonly prependIf: { readonly test: RegExp; readonly content: string } | null;
+  /** A word the scanned text must name for detection to report the format; null for none. */
+  readonly context: RegExp | null;
+  /** Put in front of the number as written to give the number the carrier tracks. */
+  readonly prefix: string;
   readonly lookups: readonly CompiledLookup[];
   /** How telling a match is before hints (0..1). */
   readonly baseConfidence: number;
@@ -60,6 +64,12 @@ function literalCount(pattern: string): number {
     .replace(/\[[^\]]*\]/gu, "")
     .replace(/\{[^}]*\}/gu, "");
   return (stripped.match(/[A-Za-z0-9]/gu) ?? []).length;
+}
+
+/** Whole words, ignoring case; the schema allows only letters, digits and spaces in them. */
+export function contextRegex(words: readonly string[] | undefined): RegExp | null {
+  if (words === undefined) return null;
+  return new RegExp(`(?<![A-Za-z0-9])(?:${words.join("|")})(?![A-Za-z0-9])`, "iu");
 }
 
 function compileLookups(spec: TrackingNumberType): CompiledLookup[] {
@@ -104,6 +114,8 @@ export function compileTrackingTypes(sources: readonly TrackingSource[]): Compil
           prepend === undefined
             ? null
             : { test: new RegExp(prepend.matches_regex, "u"), content: prepend.content },
+        context: contextRegex(spec.context_words),
+        prefix: spec.prefix ?? "",
         lookups: compileLookups(spec),
         baseConfidence: baseConfidence(spec, pattern),
       };

@@ -239,6 +239,20 @@
             },
             "additionalProperties": false
           },
+          "context_words": {
+            "description": "Our extension: detection reports the format only when the scanned text (one mail part) names one of these words as a whole word, ignoring case. For shapes that are a carrier's number only when the text says so, such as a bare SSCC next to 'DHL'.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ]*$"
+            }
+          },
+          "prefix": {
+            "description": "Our extension: put in front of the number as written, giving the number the carrier tracks (an 18-digit SSCC is tracked by DHL as 00 and the SSCC).",
+            "type": "string",
+            "pattern": "^[A-Z0-9]+$"
+          },
           "tracking_url": {
             "type": [
               "string",

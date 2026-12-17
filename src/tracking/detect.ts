@@ -41,7 +41,10 @@ function scanLine(context: Context, line: string, lineIndex: number): Hit[] {
         continue;
       }
       const match = matchType(type, found[0]);
-      if (match === null || isPlaceholder(match.trackingNumber)) continue;
+      // Judged as written: a prefix such as "00" would hide a run of one repeated digit.
+      if (match === null || isPlaceholder(match.trackingNumber.slice(type.prefix.length))) {
+        continue;
+      }
       const leading = found[0].length - found[0].trimStart().length;
       const start = found.index + leading;
       const end = found.index + found[0].trimEnd().length;
@@ -205,7 +208,10 @@ export function detect(
   text: string,
   hints: DetectHints = {},
 ): TrackingCandidate[] {
-  const hits = scanLines(text).flatMap((line, index) => scanLine(context, line, index));
+  // A format that needs a word of context (a bare SSCC next to "DHL") only where the text has it.
+  const types = context.types.filter((type) => type.context?.test(text) ?? true);
+  const scoped = { ...context, types };
+  const hits = scanLines(text).flatMap((line, index) => scanLine(scoped, line, index));
   return finalScores(context, mergeHits(context, dropContained(hits), hints), hints);
 }
 

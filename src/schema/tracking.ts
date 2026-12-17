@@ -98,6 +98,25 @@ export const trackingNumberTypeSchema = z.strictObject({
       "SerialNumber and CheckDigit feed the checksum.",
   }),
   validation: validationSchema,
+  context_words: z
+    .array(z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ]*$/u))
+    .min(1)
+    .optional()
+    .meta({
+      description:
+        "Our extension: detection reports the format only when the scanned text (one mail part) " +
+        "names one of these words as a whole word, ignoring case. For shapes that are a " +
+        "carrier's number only when the text says so, such as a bare SSCC next to 'DHL'.",
+    }),
+  prefix: z
+    .string()
+    .regex(/^[A-Z0-9]+$/u)
+    .optional()
+    .meta({
+      description:
+        "Our extension: put in front of the number as written, giving the number the carrier " +
+        "tracks (an 18-digit SSCC is tracked by DHL as 00 and the SSCC).",
+    }),
   tracking_url: z.string().nullable().optional(),
   glossary: z.record(z.string(), z.strictObject({ description: z.string() })).optional(),
   test_numbers: z.strictObject({

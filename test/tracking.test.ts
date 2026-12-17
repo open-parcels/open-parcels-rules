@@ -80,7 +80,10 @@ describe("detectTrackingNumbers", () => {
     for (const type of rules.types) {
       // Sample numbers like 123456789 are refused on purpose (see placeholder.test.ts).
       for (const number of type.spec.test_numbers.valid.filter((n) => !isPlaceholder(n))) {
-        const found = detectTrackingNumbers(rules, `Your parcel ${number.trim()} is on its way.`);
+        // A format that needs a word of context gets its first one.
+        const named = type.spec.context_words?.[0] ?? "";
+        const prose = `Your ${named} parcel ${number.trim()} is on its way.`;
+        const found = detectTrackingNumbers(rules, prose);
         const expected = matchType(type, number);
         const carrier = expected === null ? "" : carrierOf(rules.carriers, expected);
         const hit = found.some((c) => c.types.includes(type.id) && c.carrier === carrier);

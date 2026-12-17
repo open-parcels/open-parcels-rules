@@ -87,9 +87,12 @@ function standsAlone(line: string, number: string): boolean {
 
 /** True when the number sits next to a tracking keyword or inside a tracking link. */
 export function inTrackingContext(rules: Rules, body: string, trackingNumber: string): boolean {
-  const number = compact(trackingNumber);
+  const full = compact(trackingNumber);
+  // "00" and an SSCC may be written as the bare SSCC (`dhl_paket_bare_sscc`).
+  const bare = /^00\d{18}$/u.test(full) ? full.slice(2) : full;
   const lines = body.split(/\r?\n/u);
   return lines.some((line, index) => {
+    const number = compact(line).includes(full) ? full : bare;
     if (!compact(line).includes(number)) return false;
     if (inTrackingUrl(line, number)) return true;
     if (!standsAlone(line, number)) return false;

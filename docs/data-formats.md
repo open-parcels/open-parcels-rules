@@ -54,6 +54,12 @@ one engine:
   1 its check digit needs.
 - `validation.additional.exists`: names of `additional` lookups that must find a row.
 - `test_numbers.valid` and `.invalid`: required; the tests run every one of them.
+- Our extensions (upstream has neither):
+  - `context_words`: detection reports the format only when the scanned text (one mail part)
+    names one of these words as a whole word, ignoring case. For shapes that are a carrier's
+    number only when the text says so: `dhl_paket_bare_sscc` (18 bare digits) needs "DHL".
+  - `prefix`: put in front of the number as written to give the number the carrier tracks;
+    `dhl_paket_bare_sscc` reports `00` and the SSCC.
 
 Use our own files for formats upstream lacks. Each entry needs an `id`.
 
