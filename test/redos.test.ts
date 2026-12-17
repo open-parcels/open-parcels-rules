@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseEmail } from "../src/index.ts";
-import { boundedPart, MAX_PART_CHARS, MAX_SUBJECT_CHARS } from "../src/mail/parse.ts";
+import {
+  boundedPart,
+  MAX_PART_CHARS,
+  MAX_SUBJECT_CHARS,
+  senderAddress,
+} from "../src/mail/parse.ts";
 import type { EmailInput } from "../src/types.ts";
 import { testRules } from "./helpers/rules.ts";
 
@@ -39,6 +44,15 @@ describe("mail parts are bounded before any pattern runs", () => {
     expect(timed(mail)).toBeLessThan(BUDGET_MS);
     const { from, subject } = mail;
     expect(timed({ from, subject, html: `<p>${text}</p>` })).toBeLessThan(BUDGET_MS);
+  });
+
+  it("reads a From header that is one long token without an address quickly (AU-4-7)", () => {
+    const from = `${"a".repeat(200_000)} <shop@example.com>`;
+    expect(timed({ from: "a".repeat(200_000), subject: "Hi", text: "Hello" })).toBeLessThan(
+      BUDGET_MS,
+    );
+    expect(senderAddress(from)).toBe("shop@example.com");
+    expect(senderAddress('"Shop" shop@example.com')).toBe("shop@example.com");
   });
 
   it("keeps the limits above any real mail", () => {

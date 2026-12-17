@@ -121,13 +121,36 @@ describe("parseEmail beyond the rules", () => {
         orderNumbers: ["SO-2026-0815"],
         status: "in_transit",
         items: ["Desk lamp"],
-        trackingUrl: "https://shop.example.com/track/SO-2026-0815",
+        trackingUrl: "https://www.ups.com/track?tracknum=1ZA1B2C30312345673",
       }),
     ]);
     expect(results[0]?.arrival).toMatchObject({
       from: "2026-11-20T09:00:00+01:00",
       to: "2026-11-20T17:00:00+01:00",
     });
+  });
+
+  it("keeps a markup link only on a host of the carrier it names (AU-4-4)", () => {
+    const linkOf = (carrier: string | null, trackingUrl: string): string | undefined => {
+      const delivery = {
+        "@context": "http://schema.org",
+        "@type": "ParcelDelivery",
+        ...(carrier === null ? {} : { carrier: { "@type": "Organization", name: carrier } }),
+        trackingNumber: "1ZA1B2C30312345673",
+        trackingUrl,
+      };
+      const html = `<script type="application/ld+json">${JSON.stringify(delivery)}</script>`;
+      return parseEmail(rules, { from: "notices@yodel.co.uk", subject: "Shipped", html })[0]
+        ?.trackingUrl;
+    };
+    const ups = "https://wwwapps.ups.com/tracking?n=1";
+    expect(linkOf("UPS", ups)).toBe(ups);
+    expect(linkOf("UPS", "https://ups.com.attacker.example/track")).toBeUndefined();
+    expect(linkOf("UPS", "https://shop.example.com/track/1")).toBeUndefined();
+    expect(linkOf(null, ups)).toBeUndefined();
+    // A tracking-link template's own host counts too (DHL eCommerce NL is not a DHL domain).
+    const dhlNl = "https://my.dhlecommerce.nl/portal/tracktrace/X1/1234AB";
+    expect(linkOf("DHL", dhlNl)).toBe(dhlNl);
   });
 
   it("reads schema.org ParcelDelivery microdata", () => {

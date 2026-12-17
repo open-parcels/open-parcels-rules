@@ -41,9 +41,36 @@ export function httpUrl(url: string | undefined): string | undefined {
   return protocol === "https:" || protocol === "http:" ? url : undefined;
 }
 
+/** The host of a carrier's tracking-link template, if the template is a URL. */
+function templateHost(template: string): string | undefined {
+  return URL.canParse(template) ? new URL(template).hostname : undefined;
+}
+
+/**
+ * The link when it is http(s) and on a host of the named carrier: one of its domains or the host
+ * of one of its tracking links. Markup is the sender's own claim and its From can be forged, so a
+ * link on any other host is dropped (AU-4-4).
+ */
+export function carrierUrl(
+  rules: Rules,
+  carrier: string | undefined,
+  url: string | undefined,
+): string | undefined {
+  const link = httpUrl(url);
+  const info = carrier === undefined ? undefined : rules.carriers.byId.get(carrier);
+  if (link === undefined || info === undefined) return undefined;
+  const host = new URL(link).hostname;
+  const hosts = [...info.domains, ...Object.values(info.trackingUrls).map(templateHost)];
+  return hosts.some((known) => known !== undefined && domainMatches(host, known))
+    ? link
+    : undefined;
+}
+
 export function senderAddress(from: string): string {
   const bracketed = /<([^<>\s]+@[^<>\s]+)>/u.exec(from)?.[1];
-  const bare = /[^\s<>"]+@[^\s<>"]+/u.exec(from)?.[0];
+  // Starts only where a token starts: from every position of a long run without "@" it was
+  // quadratic, and the From header is the sender's to choose (AU-4-7).
+  const bare = /(?<![^\s<>"])[^\s<>"]+@[^\s<>"]+/u.exec(from)?.[0];
   return (bracketed ?? bare ?? from).trim().toLowerCase();
 }
 
@@ -273,7 +300,7 @@ function schemaOrgResults(rules: Rules, prepared: Prepared): EmailParseResult[] 
       delivery.carrierName === undefined
         ? undefined
         : lookupCarrier(rules.carriers, delivery.carrierName)?.id;
-    const trackingUrl = httpUrl(delivery.trackingUrl);
+    const trackingUrl = carrierUrl(rules, carrier, delivery.trackingUrl);
     const arrival =
       delivery.expectedUntil === undefined
         ? undefined

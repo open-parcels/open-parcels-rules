@@ -11,7 +11,7 @@ Content-Type: text/html; charset=utf-8
   "@type": "ParcelDelivery",
   "carrier": { "@type": "Organization", "name": "UPS" },
   "trackingNumber": "1ZA1B2C30312345673",
-  "trackingUrl": "https://shop.example.com/track/SO-2026-0815",
+  "trackingUrl": "https://www.ups.com/track?tracknum=1ZA1B2C30312345673",
   "deliveryStatus": { "@type": "OrderStatus", "@id": "http://schema.org/OrderInTransit" },
   "expectedArrivalFrom": "2026-11-20T09:00:00+01:00",
   "expectedArrivalUntil": "2026-11-20T17:00:00+01:00",
