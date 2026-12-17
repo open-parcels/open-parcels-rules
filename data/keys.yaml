@@ -1,8 +1,15 @@
 # yaml-language-server: $schema=../schema/keys.schema.json
 #
-# Fixed public values carriers expect from every client: keys their own website or app sends,
-# public app client ids, app versions and the User-Agents a carrier insists on. None of them
-# identifies a user; a user's credentials never belong here.
+# Values carriers expect from every client, read from their own public website or app: public
+# app client ids, app versions, the User-Agents a carrier insists on, and also client secrets,
+# signing values and Basic-auth pairs the carrier ships inside its app or page (their `purpose`
+# says which). Anyone can read them from that website or app; they identify the app or page,
+# never a user, and a user's credentials never belong here.
+#
+# They are not ours to control: a carrier may rotate any of them (with a new app or page
+# release) or object to their use. A rotated value breaks that carrier's lookups for every
+# install at once, the calls named in its `purpose`, until this file is updated; `last_verified`
+# says when it last worked.
 #
 # `last_verified` is the date the value was last seen working. The first entries were moved here
 # from the open-parcels plug-ins, which recorded them on 2026-11-18.
