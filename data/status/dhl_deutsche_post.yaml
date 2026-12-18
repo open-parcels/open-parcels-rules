@@ -291,7 +291,75 @@ entries:
   - {
       match:
         {
-          text: "paketzentrum|zustellbasis|eingeliefert|im zustellzentrum|unterwegs|abgeholt",
+          text: "paketzentrum|briefzentrum|zustellbasis|eingeliefert|im zustellzentrum|unterwegs|abgeholt",
+          flags: [i],
+        },
+      status: in_transit,
+      confirmed: false,
+    }
+  # dhl.de's English event texts (language=en; some scans stay German there). Same order as above.
+  - {
+      match:
+        { text: "returned to (?:the )?sender|on (?:its|the) way back to the sender", flags: [i] },
+      status: returning,
+      confirmed: false,
+    }
+  - {
+      match: { text: "recipient (?:has )?(?:picked up|collected) the shipment", flags: [i] },
+      status: delivered,
+      pickup: true,
+      confirmed: false,
+    }
+  - {
+      match: { text: "ready for (?:pick-?up|collection)", flags: [i] },
+      status: at_pickup_point,
+      pickup: true,
+      confirmed: false,
+    }
+  - {
+      match:
+        { text: "on (?:its|the) way to the (?:packstation|retail outlet|post office)", flags: [i] },
+      status: in_transit,
+      pickup: true,
+      confirmed: false,
+    }
+  - {
+      match:
+        {
+          text: "could not be delivered|delivery attempt|address (?:is )?(?:incomplete|incorrect)",
+          flags: [i],
+        },
+      status: problem,
+      confirmed: false,
+    }
+  - {
+      match:
+        {
+          text: "loaded onto the delivery vehicle|delivery is expected to take place today|delivery in progress",
+          flags: [i],
+        },
+      status: out_for_delivery,
+      confirmed: false,
+    }
+  - {
+      match:
+        { text: "has been (?:successfully )?delivered|delivered to the recipient", flags: [i] },
+      status: delivered,
+      confirmed: false,
+    }
+  - {
+      match:
+        {
+          text: "instruction data for this shipment .{0,60}provided .{0,40}electronically",
+          flags: [i],
+        },
+      status: registered,
+      confirmed: false,
+    }
+  - {
+      match:
+        {
+          text: "processed (?:at|in) the (?:parcel|mail|letter) (?:center|centre)|(?:parcel|mail) center of origin",
           flags: [i],
         },
       status: in_transit,
@@ -503,6 +571,29 @@ tests:
       status: registered,
     }
   - { input: { text: "Die Sendung wurde im Start-Paketzentrum bearbeitet." }, status: in_transit }
+  - { input: { text: "Die Sendung wurde im Briefzentrum bearbeitet." }, status: in_transit }
+  # dhl.de with language=en (seen 2026-12-18).
+  - {
+      input:
+        {
+          text: "The instruction data for this shipment have been provided by the sender to DHL electronically",
+        },
+      status: registered,
+    }
+  - {
+      input:
+        {
+          text: "The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.",
+        },
+      status: out_for_delivery,
+    }
+  - { input: { text: "Delivery in progress" }, status: out_for_delivery }
+  - { input: { text: "The shipment has been successfully delivered." }, status: delivered }
+  - {
+      input: { text: "The shipment is ready for pick-up at the PACKSTATION 123." },
+      status: at_pickup_point,
+      pickup: true,
+    }
   - { input: { text: "Shipment is out with courier for delivery" }, status: out_for_delivery }
   - { input: { text: "Delivered - Signed for by: receiver" }, status: delivered }
   - { input: { text: "Arrived at DHL Sort Facility LEIPZIG - GERMANY" }, status: in_transit }
